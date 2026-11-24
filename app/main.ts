@@ -1,5 +1,6 @@
 import OpenAI from "openai";
 import { Tools } from "./tools";
+import { readFileSync } from "node:fs";
 
 async function main() {
   const [, , flag, prompt] = process.argv;
@@ -67,7 +68,7 @@ async function main() {
   for (const toolCall of toolCalls) {
     if (toolCall.function?.name === 'Read') {
       const functionArgs = JSON.parse(toolCall.function.arguments)
-      fileContent = Tools.readFileSyncTool(functionArgs.file_path);
+      fileContent = readFileSync(functionArgs.file_path, "utf-8");
     }
   }
 
