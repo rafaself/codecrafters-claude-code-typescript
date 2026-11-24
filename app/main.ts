@@ -64,6 +64,10 @@ async function main() {
 
   var fileContent: string = "";
 
+  if (!toolCalls.length) {
+    console.log(response.choices[0].message.content)
+  }
+
   for (const toolCall of toolCalls) {
     if (toolCall.function?.name === 'Read') {
       const functionArgs = JSON.parse(toolCall.function.arguments)
