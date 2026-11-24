@@ -46,15 +46,15 @@ export class Tools {
 		{
 			type: "function",
 			function: {
-				name: "Bash",
-				description: "Execute bash commands.",
+				name: "BashCommand",
+				description: "Execute bash command.",
 				parameters: {
-					type: "string",
+					type: "object",
 					required: ["command"],
 					properties: {
 						command: {
 							type: "string",
-							description: "The command to execute."
+							description: "The bash command to execute."
 						}
 					}
 				}
@@ -105,7 +105,7 @@ export class Tools {
 				const functionArgs = JSON.parse(toolCall.function.arguments);
 				this.writeFileSyncTool(functionArgs.file_path, functionArgs.content);
 				toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: "Content written to the file." });
-			} else if (toolCall.function?.name === 'Bash') {
+			} else if (toolCall.function?.name === 'BashCommand') {
 				const functionArgs = JSON.parse(toolCall.function.arguments);
 				var result: string;
 				try {
