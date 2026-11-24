@@ -26,7 +26,7 @@ async function main() {
 
   const response = await client.chat.completions.create({
     model: model,
-    messages: [{ role: "user", content: prompt }],,
+    messages: [{ role: "user", content: prompt }],
     tools: [
       {
         type: "function",
