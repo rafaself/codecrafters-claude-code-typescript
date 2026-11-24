@@ -1,4 +1,5 @@
 import { readFileSync, writeFileSync } from "node:fs";
+import { execSync } from "node:child_process";
 import type OpenAI from "openai";
 import type { ChatCompletion, ChatCompletionToolMessageParam } from "openai/resources";
 
@@ -41,6 +42,23 @@ export class Tools {
 					}
 				}
 			}
+		},
+		{
+			type: "function",
+			function: {
+				name: "Bash",
+				description: "Execute bash commands.",
+				parameters: {
+					type: "string",
+					required: ["command"],
+					properties: {
+						command: {
+							type: "string",
+							description: "The command to execute."
+						}
+					}
+				}
+			}
 		}
 	]
 
@@ -57,6 +75,14 @@ export class Tools {
 		encoding: BufferEncoding = "utf-8"
 	) {
 		return writeFileSync(filePath, content, encoding)
+	}
+
+	static bashCommandTool(command: string): string {
+		return execSync(command, {
+			encoding: "utf-8",
+			timeout: 5000,
+			cwd: process.cwd()
+		})
 	}
 
 	static handleToolCalls(choices: ChatCompletion.Choice[]): ChatCompletionToolMessageParam[] {
@@ -79,6 +105,10 @@ export class Tools {
 				const functionArgs = JSON.parse(toolCall.function.arguments);
 				this.writeFileSyncTool(functionArgs.file_path, functionArgs.content);
 				toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: "Content written to the file." });
+			} else if (toolCall.function?.name === 'Bash') {
+				const functionArgs = JSON.parse(toolCall.function.arguments);
+				const result = this.bashCommandTool(functionArgs.command)
+				toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: result });
 			}
 		}
 
