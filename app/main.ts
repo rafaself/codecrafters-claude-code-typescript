@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import OpenAI from "openai";
 import { Tools } from "./tools";
 
