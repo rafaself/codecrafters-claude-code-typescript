@@ -73,7 +73,7 @@ async function main() {
   }
 
   // console.log(response.choices)
-  console.log(toolCalls.length)
+  // console.log(toolCalls.length)
 }
 
 main();
