@@ -56,22 +56,23 @@ async function main() {
   // You can use print statements as follows for debugging, they'll be visible when running tests.
   console.error("Logs from your program will appear here!");
 
-  console.log(response.choices)
-
   // TODO: Uncomment the lines below to pass the first stage
-  // const toolCalls = response.choices.flatMap(
-  //   choice => choice.message.tool_calls
-  //     ?.filter(toolCall => toolCall.type === 'function') ?? []
-  // );
+  const toolCalls = response.choices.flatMap(
+    choice => choice.message.tool_calls
+      ?.filter(toolCall => toolCall.type === 'function') ?? []
+  );
 
-  // var fileContent: string = "";
+  var fileContent: string = "";
 
-  // for (const toolCall of toolCalls) {
-  //   if (toolCall.function?.name === 'Read') {
-  //     const functionArgs = JSON.parse(toolCall.function.arguments)
-  //     fileContent = Tools.readFileSyncTool(functionArgs.file_path);
-  //   }
-  // }
+  for (const toolCall of toolCalls) {
+    if (toolCall.function?.name === 'Read') {
+      const functionArgs = JSON.parse(toolCall.function.arguments)
+      fileContent = Tools.readFileSyncTool(functionArgs.file_path);
+    }
+  }
+
+  // console.log(response.choices)
+  console.log(fileContent)
 }
 
 main();
