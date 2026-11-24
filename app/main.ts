@@ -73,7 +73,7 @@ async function main() {
 
   // console.log(response.choices)
   console.log(fileContent)
-  return 0
+  console.log(toolCalls.length)
 }
 
 main();
