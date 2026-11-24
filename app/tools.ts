@@ -107,7 +107,12 @@ export class Tools {
 				toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: "Content written to the file." });
 			} else if (toolCall.function?.name === 'Bash') {
 				const functionArgs = JSON.parse(toolCall.function.arguments);
-				const result = this.bashCommandTool(functionArgs.command)
+				var result: string;
+				try {
+					result = this.bashCommandTool(functionArgs.command)
+				} catch (err) {
+					result = `Error when trying to execute the command: ${err}`
+				}
 				toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: result });
 			}
 		}
