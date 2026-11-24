@@ -68,7 +68,7 @@ async function main() {
     if (toolCall.function?.name === 'Read') {
       const functionArgs = JSON.parse(toolCall.function.arguments)
       fileContent = Tools.readFileSyncTool(functionArgs.file_path);
-      console.log(JSON.stringify(fileContent))
+      console.log(fileContent.replaceAll("\\n", "").replaceAll("1", ""))
     }
   }
 
