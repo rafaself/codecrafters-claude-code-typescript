@@ -1,4 +1,6 @@
+import { readFileSync } from "node:fs";
 import OpenAI from "openai";
+import { Tools } from "./tools";
 
 async function main() {
   const [, , flag, prompt] = process.argv;
@@ -8,7 +10,7 @@ async function main() {
   const baseURL =
     process.env.OPENROUTER_BASE_URL ?? "https://openrouter.ai/api/v1";
   // CodeCrafters sets OPENROUTER_MODEL to anthropic/claude-haiku-4.5 when it runs your tests. Locally, you can set it to any model.
-  const model = process.env.OPENROUTER_MODEL ?? "anthropic/claude-haiku-4.5";
+  const model = process.env.OPENROUTER_MODEL ?? "openrouter/free";
 
   if (!apiKey) {
     throw new Error(
@@ -56,7 +58,21 @@ async function main() {
   console.error("Logs from your program will appear here!");
 
   // TODO: Uncomment the lines below to pass the first stage
-  console.log(response.choices[0].message.content);
+  const toolCalls = response.choices.flatMap(
+    choice => choice.message.tool_calls
+      ?.filter(toolCall => toolCall.type === 'function') ?? []
+  );
+
+  var fileContent: string = "";
+
+  for (const toolCall of toolCalls) {
+    if (toolCall.function?.name === 'Read') {
+      const functionArgs = JSON.parse(toolCall.function.arguments)
+      fileContent = Tools.readFileSyncTool(functionArgs.file_path);
+    }
+  }
+
+  console.log(fileContent)
 }
 
 main();
