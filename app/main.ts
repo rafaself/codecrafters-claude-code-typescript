@@ -10,7 +10,7 @@ async function main() {
   const baseURL =
     process.env.OPENROUTER_BASE_URL ?? "https://openrouter.ai/api/v1";
   // CodeCrafters sets OPENROUTER_MODEL to anthropic/claude-haiku-4.5 when it runs your tests. Locally, you can set it to any model.
-  const model = process.env.OPENROUTER_MODEL ?? "openrouter/free";
+  const model = process.env.OPENROUTER_MODEL ?? "anthropic/claude-haiku-4.5";
 
   if (!apiKey) {
     throw new Error(
