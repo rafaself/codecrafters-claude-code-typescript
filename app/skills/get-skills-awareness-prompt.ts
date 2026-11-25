@@ -17,7 +17,7 @@ You have access to the following skills.
 Load the full skill instructions when relevant to the current task.
 
 ${skills.map(skill =>
-    `name: ${skill.name}\ndescription: ${skill.description}\nfilePath: ${skill.filePath}`
+    `name: ${skill.name}\ndescription: ${skill.description}\ncontext: ${skill.context}\nfilePath: ${skill.filePath}`
   ).join("\n\n")}
 
 **Notes:**

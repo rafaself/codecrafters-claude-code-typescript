@@ -37,12 +37,12 @@ export function getAvailableSkills(): SkillData[] {
       throw new Error(`Missing front matter: ${filePath}`);
     }
 
-    const { name, description } = SkillMetadataSchema.parse(
+    const { name, description, context } = SkillMetadataSchema.parse(
       parse(match[1])
     );
     const body = content.slice(match[0].length).trim();
 
-    return { name, description, body, filePath };
+    return { name, description, context, body, filePath };
   });
 
   return skills
