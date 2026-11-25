@@ -139,7 +139,8 @@ export class Tools {
         toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: result });
       } else if (toolCall.function?.name === 'LoadSkill') {
         const functionArgs = JSON.parse(toolCall.function.arguments);
-        getSkillBodyFormatted(functionArgs.name, functionArgs.args?.split(" "))
+        const skillBodyFormatted = getSkillBodyFormatted(functionArgs.name, functionArgs.args?.split(" "));
+        toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: skillBodyFormatted ?? "" })
       }
     }
 
