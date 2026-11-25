@@ -4,28 +4,19 @@ import { Tools } from "./tools";
 import callApi from "./call_api";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { getAvailableSkills, getSkillsPrompt } from "./skills";
 
 async function main() {
-  const { client, model, prompt } = bootstrap()
-  const systemPromptArr = []
+  const { client, model, prompt } = bootstrap();
+  const messages: ChatCompletionMessageParam[] = [];
+  var systemPrompt = "";
 
-  const skillsBasePath = ".claude/skills"
+  const skillsPrompt = getSkillsPrompt();
+  if (skillsPrompt) systemPrompt = systemPrompt.concat(skillsPrompt);
 
-  const skillsFilesPath = readdirSync
-    (skillsBasePath, { withFileTypes: true })
-    .filter(el => el.isDirectory())
-    .map(el => resolve(el.parentPath, el.name, "SKILL.md"))
-    .filter(filePath => existsSync(filePath))
+  if (systemPrompt) messages.push({ role: "system", content: systemPrompt })
 
-  const skillsFrontmatters = skillsFilesPath.map(filePath => readFileSync(filePath, "utf-8").split("---").slice(1, 2))
-  systemPromptArr.push(`# Skills\nYou have access to the following skills:\n${skillsFrontmatters.join("").trim()}`)
-
-  const systemPrompt = systemPromptArr.join()
-
-  const messages: ChatCompletionMessageParam[] = [
-    { role: "system", content: systemPrompt },
-    { role: "user", content: prompt }
-  ]
+  messages.push({ role: "user", content: prompt })
 
   do {
     const response = await callApi(client, model, messages)

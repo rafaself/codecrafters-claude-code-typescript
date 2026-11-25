@@ -6,7 +6,9 @@
     "dev": "bun run app/main.ts"
   },
   "dependencies": {
-    "openai": "^6.16.0"
+    "openai": "^6.16.0",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",
