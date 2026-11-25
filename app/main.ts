@@ -10,9 +10,7 @@ async function main() {
   await agentLoop(
     client,
     model,
-    prompt.startsWith("/") ?
-      prompt :
-      "You are the main agent. You must follow strictly what is prompted to you. Answer exactly what the prompt is asking to. Also, you must follow strictly what is stated in the skills guidances in IMPORTANT NOTES and must execute what is in the body of the skill if it's your duty. Execute the following prompt: " + prompt
+    prompt
   )
   // console.log(mainAgentLoopResponse)
 }
