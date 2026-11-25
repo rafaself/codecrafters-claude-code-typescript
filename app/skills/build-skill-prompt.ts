@@ -16,10 +16,10 @@ export function buildSkillPromptsArr(prompt: string) {
   var skillsCandidatesArr = promptArr.slice(0, firstArgIndex)
   var skillsNames = []
   var lastSkillIndex = 0;
+  console.log(prompt, skillsCandidatesArr)
 
   for (var i = 0; i < skillsCandidatesArr.length; i++) {
     var skillName = skillsCandidatesArr[i].replace("/", "")
-    console.log(skillName, skillsCandidatesArr)
     var skill = getSkillByName(skillName);
     if (!skill) break;
     lastSkillIndex = i;
