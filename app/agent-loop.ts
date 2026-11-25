@@ -16,7 +16,7 @@ export async function agentLoop(client: OpenAI, model: string, prompt: string) {
   const skillsBasePrompt = getSkillAwarenessPrompt();
   if (skillsBasePrompt) systemPrompt = systemPrompt.concat(skillsBasePrompt);
 
-  if (systemPrompt) messages.push({ role: "system", content: systemPrompt });
+  messages.push({ role: "system", content: systemPrompt });
 
   if (prompt.startsWith("/")) {
     const skillBodyFormattedArr = buildSkillPromptsArr(prompt)
