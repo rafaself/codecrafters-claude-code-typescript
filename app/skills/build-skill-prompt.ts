@@ -13,7 +13,7 @@ export function buildSkillPromptsArr(prompt: string) {
   var promptArr = prompt.split(" ");
   var firstArgIndex = promptArr.findIndex(el => !el.startsWith('/'))
 
-  var skillsCandidatesArr = promptArr.slice(0, firstArgIndex + 1)
+  var skillsCandidatesArr = firstArgIndex !== -1 ? promptArr.slice(0, firstArgIndex + 1) : promptArr;
   var skillsNames = []
   var lastSkillIndex = 0;
   console.log(prompt, skillsCandidatesArr)
