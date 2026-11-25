@@ -20,6 +20,8 @@ export async function agentLoop(client: OpenAI, model: string, prompt: string) {
     messages.push({ role: "user", content: prompt })
   }
 
+  console.log(messages.at(-1)?.content ?? prompt)
+
   do {
     const response = await callApi(client, model, messages)
     var choices = response.choices
