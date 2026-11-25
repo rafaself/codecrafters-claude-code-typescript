@@ -213,7 +213,7 @@ export class Tools {
           method: "textDocument/didOpen",
           params: {
             textDocument: {
-              uri,
+              uri: "file:///project/checkout.py",
               languageId: "python",
               version: 1,
               text: "from pricing import total as invoice_total\n\n\ndef checkout_total() -> int:\n    return invoice_total(250, 2)\n"
