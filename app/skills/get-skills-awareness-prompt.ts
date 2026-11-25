@@ -22,6 +22,7 @@ ${skills.map(skill =>
 
 **Notes:**
 - If a skill matches the user's request, call the Skill tool with its name and follow the instructions it returns.
+- If you're the main agent, never loads the body of a skill with context fork.
 - Skills that define \`context: fork\` in their frontmatter must be executed by a subagent rather than directly by the main agent.`;
 }
 
