@@ -35,5 +35,5 @@ export async function agentLoop(client: OpenAI, model: string, prompt: string) {
     }
   } while (choices.some(choice => choice.finish_reason !== 'stop'));
 
-  return messages.at(-1)?.content
+  console.log(messages.at(-1)?.content)
 }

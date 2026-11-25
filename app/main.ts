@@ -7,9 +7,9 @@ async function main() {
     throw new Error("error: -p flag is required");
   }
 
-  const mainAgentLoopResponse = await agentLoop(client, model, "You are the main agent. Execute the following prompt: " + prompt)
+  await agentLoop(client, model, "You are the main agent. Execute the following prompt: " + prompt)
 
-  console.log(mainAgentLoopResponse)
+  // console.log(mainAgentLoopResponse)
 }
 
 main();
