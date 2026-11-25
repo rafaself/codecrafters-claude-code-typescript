@@ -216,7 +216,15 @@ export class Tools {
               uri,
               languageId: "python",
               version: 1,
-              text: "<complete contents of checkout.py>"
+              text: `from pricing import total as invoice_total
+
+
+def checkout_total() -> int:
+    return invoice_total(250, 2)
+
+
+if __name__ == "__main__":
+    print(checkout_total())`
             }
           }
         }
