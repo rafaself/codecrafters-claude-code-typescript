@@ -34,7 +34,6 @@ export class LSPClient {
     });
     const result: unknown = await response.json();
     if (!response.ok) throw new Error(JSON.stringify(result));
-    console.log("result: " + result)
     return result;
   }
 
