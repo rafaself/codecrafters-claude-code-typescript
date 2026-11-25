@@ -3,6 +3,7 @@ import { execSync } from "node:child_process";
 import type OpenAI from "openai";
 import type { ChatCompletion, ChatCompletionToolMessageParam } from "openai/resources";
 import { properties } from "zod";
+import { getSkillBody, getSkillBodyFormatted } from "./skills";
 
 export class Tools {
   static AVAILABLE_TOOLS: OpenAI.Chat.Completions.ChatCompletionTool[] = [
@@ -136,6 +137,9 @@ export class Tools {
           result = `Error when trying to execute the command: ${err}`
         }
         toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: result });
+      } else if (toolCall.function?.name === 'LoadSkill') {
+        const functionArgs = JSON.parse(toolCall.function.arguments);
+        getSkillBodyFormatted(functionArgs.name, functionArgs.args.split(" "))
       }
     }
 
