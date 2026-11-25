@@ -279,8 +279,12 @@ export class Tools {
 
           console.error(JSON.stringify(findReferenceResponse))
 
-          for (const value of findReferenceResponse) {
-            content = content.concat(`${basename(value.uri)} at ${value.range.start.line + 1}:${value.range.start.character + 1}\n`)
+          if (!findReferenceResponse.length) {
+            content = "No references found."
+          } else {
+            for (const value of findReferenceResponse) {
+              content = content.concat(`${basename(value.uri)} at ${value.range.start.line + 1}:${value.range.start.character + 1}\n`)
+            }
           }
           console.log(content)
 
