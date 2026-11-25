@@ -34,7 +34,5 @@ export function buildSkillPromptsArr(prompt: string) {
     skillsPrompts.push(skillBodyFormatted)
   })
 
-  console.error("Skills built: " + skillsPrompts)
-
   return skillsPrompts
 }
