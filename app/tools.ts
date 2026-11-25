@@ -2,9 +2,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { execSync } from "node:child_process";
 import type OpenAI from "openai";
 import type { ChatCompletion, ChatCompletionToolMessageParam } from "openai/resources";
-import { properties } from "zod";
-import { getSkillBody, getSkillBodyFormatted } from "./skills";
-import { agentLoop } from "./agent-loop";
+import { getSkillBodyFormatted } from "./skills";
+import { agentLoop, lspClient } from "./agent-loop";
 import { client, model } from "./config";
 
 export class Tools {
@@ -100,6 +99,37 @@ export class Tools {
           }
         }
       }
+    },
+    {
+      type: "function",
+      function: {
+        name: "LSP",
+        description: "Returns the file, line, and character where a symbol is defined.",
+        parameters: {
+          type: "object",
+          properties: {
+            operation: {
+              type: "string",
+              enum: ["goToDefinition"]
+            },
+            filePath: {
+              type: "string",
+              description: "Absolute path, or a path relative to the agent's current working directory."
+            },
+            line: {
+              type: "integer",
+              minimum: 1,
+              description: "1-based line number of the symbol."
+            },
+            character: {
+              type: "integer",
+              minimum: 1,
+              description: "1-based character offset in UTF-16 code units (same as character count for ASCII)."
+            }
+          },
+          required: ["operation", "filePath", "line", "character"]
+        }
+      }
     }
   ]
 
@@ -172,6 +202,10 @@ export class Tools {
           "You are a subagent, so you must run skills with context fork and not call a subagent again. The prompt given to you is: " + prompt
         );
         toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: "Skill ran in a separate context and returned:" + String(subagentMessage) });
+      } else if (toolCall.function?.name === "LSP") {
+        const functionArgs = JSON.parse(toolCall.function.arguments);
+        const response = await lspClient?.call(functionArgs.operation, { line: functionArgs.line, character: functionArgs.character, filePath: functionArgs.filePath })
+        toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: String(response) })
       }
     }
 

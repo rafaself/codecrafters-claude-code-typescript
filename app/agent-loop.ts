@@ -3,8 +3,11 @@ import type { ChatCompletionMessageParam } from "openai/resources";
 import { buildSkillPromptsArr, getSkillAwarenessPrompt } from "./skills";
 import callApi from "./call_api";
 import { Tools } from "./tools";
+import { LSPClient } from "./lsp_client";
 
 var depth = 0;
+export const lspClient = await LSPClient.fromEnvironment()
+
 
 export async function agentLoop(client: OpenAI, model: string, prompt: string) {
   if (depth > 1) throw Error('Maximum depth stack for subagents reached.')
