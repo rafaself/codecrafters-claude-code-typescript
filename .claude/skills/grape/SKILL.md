@@ -1,6 +1,6 @@
 ---
 name: grape
-description: Runs the grape test suite and reports failures.
+description: Just echoes the args.
 ---
 
-Runs the grape test suite and reports failures.
+echoes $1 $0

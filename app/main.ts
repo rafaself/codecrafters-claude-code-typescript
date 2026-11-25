@@ -4,19 +4,23 @@ import { Tools } from "./tools";
 import callApi from "./call_api";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { getAvailableSkills, getSkillsPrompt } from "./skills";
+import { getAvailableSkills, getSkillBodyFormatted, getSkillsBasePrompt } from "./skills";
 
 async function main() {
   const { client, model, prompt } = bootstrap();
   const messages: ChatCompletionMessageParam[] = [];
   var systemPrompt = "";
+  var initialUserPrompt = "";
 
-  const skillsPrompt = getSkillsPrompt();
-  if (skillsPrompt) systemPrompt = systemPrompt.concat(skillsPrompt);
+  const skillsBasePrompt = getSkillsBasePrompt();
+  if (skillsBasePrompt) systemPrompt = systemPrompt.concat(skillsBasePrompt);
 
-  if (systemPrompt) messages.push({ role: "system", content: systemPrompt })
+  if (systemPrompt) messages.push({ role: "system", content: systemPrompt });
 
-  messages.push({ role: "user", content: prompt })
+  const skillBodyFormatted = getSkillBodyFormatted(prompt)
+  initialUserPrompt = skillBodyFormatted ? skillBodyFormatted : prompt;
+
+  messages.push({ role: "user", content: initialUserPrompt })
 
   do {
     const response = await callApi(client, model, messages)
