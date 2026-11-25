@@ -28,6 +28,7 @@ export function buildSkillPromptsArr(prompt: string) {
 
   var skillsPrompts: string[] = []
   skillsNames.forEach(skillName => {
+    console.log("Loggin skills names and args: ")
     console.log(skillName, ...skillArgs)
     var skillBodyFormatted = getSkillBodyFormatted(skillName, ...skillArgs)
     if (!skillBodyFormatted) return;
