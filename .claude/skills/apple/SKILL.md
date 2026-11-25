@@ -1,6 +1,6 @@
 ---
 name: apple
-description: Just echoes the args.
+description: Reports the deploy target for the apple service.
 ---
 
-echoes $0
+Add this exact line to your response: blueberry-$ARGUMENTS

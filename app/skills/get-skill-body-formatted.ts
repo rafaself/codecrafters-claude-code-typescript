@@ -1,23 +1,26 @@
 import { getSkillByName } from "./get-skill"
 
-export function getSkillBodyFormatted(prompt: string) {
-    var skillName = prompt.match(/^\/(\S+)/)?.[1]
+/*
+  Returns the skill body formatted with the args parsed.
+  For example, a skill can have a body such as "Deploy in the region $0".
+  Where the arg $0 is the region parsed through a prompt such as /deploy us-east-1 (/deploy $0).
+*/
+export function getSkillBodyFormatted(skillName: string, ...skillArgs: string[]) {
+  var skill = getSkillByName(skillName)
 
-    if (!skillName) return;
+  if (!skill) return;
 
-    var skill = getSkillByName(skillName)
+  var skillBody = skill.body
 
-    if (!skill) return;
-
-    var promptsArgs = prompt.split(" ").splice(1)
-    var skillBody = skill.body
-
-    for (var i = 0; i < promptsArgs.length; i++) {
-        skillBody = skillBody.replace(`$${i}`, promptsArgs[i]);
+  skillBody = skillBody.replace(/\$(ARGUMENTS|\d+)\b/g, (match, key) => {
+    if (key === "ARGUMENTS") {
+      return skillArgs.join(" ");
     }
 
-    // Also replace $ARGUMENTS with all args joined by space
-    skillBody = skillBody.replace('$ARGUMENTS', promptsArgs.join(' '));
+    return skillArgs[Number(key)] ?? match;
+  });
 
-    return skillBody
+  console.log("Skill name: " + skillName + " Skill args: " + skillArgs + " Skill body: " + skillBody)
+
+  return skillBody
 }
