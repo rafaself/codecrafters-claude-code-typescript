@@ -208,6 +208,7 @@ export class Tools {
         const functionArgs = JSON.parse(toolCall.function.arguments);
         const uri = pathToFileURL(functionArgs.filePath).href
 
+        console.error(uri)
         const notificationPayload = {
           method: "textDocument/didOpen",
           params: {
