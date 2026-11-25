@@ -23,7 +23,7 @@ export async function agentLoop(client: OpenAI, model: string, prompt: string) {
     const skillsBasePrompt = getSkillAwarenessPrompt();
     if (skillsBasePrompt) systemPrompt = systemPrompt.concat(skillsBasePrompt);
 
-    console.error("[LOG] systemPrompt: " + systemPrompt)
+    console.error("[LOG INIT] systemPrompt: " + systemPrompt + "\n[LOG END]")
 
     messages.push({ role: "system", content: systemPrompt });
   }
