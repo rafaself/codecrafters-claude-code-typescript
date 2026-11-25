@@ -210,6 +210,7 @@ export class Tools {
         const uri = pathToFileURL(functionArgs.filePath).href
 
         console.error(uri)
+        fileContent = this.readFileSyncTool(functionArgs.file_path);
         const notificationPayload = {
           method: "textDocument/didOpen",
           params: {
@@ -217,7 +218,7 @@ export class Tools {
               uri,
               languageId: "python",
               version: 1,
-              text: "from pricing import total as invoice_total\n\n\ndef checkout_total() -> int:\n    return invoice_total(250, 2)\n"
+              text: fileContent
             }
           }
         }
