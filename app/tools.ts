@@ -160,7 +160,6 @@ export class Tools {
         const skillBodyFormatted = getSkillBodyFormatted(functionArgs.name, functionArgs.args?.split(" "));
         toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: skillBodyFormatted ?? "" })
       } else if (toolCall.function?.name === 'CallSubagent') {
-        console.log("Calling subagent...")
         const functionArgs = JSON.parse(toolCall.function.arguments);
         const prompt = functionArgs.prompt
         const subagentMessage = await agentLoop(client, model, "You are a subagent, the prompt given to you is: " + prompt)
