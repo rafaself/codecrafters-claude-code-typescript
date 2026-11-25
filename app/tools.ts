@@ -233,13 +233,15 @@ export class Tools {
             position: { line: functionArgs.line - 1, character: functionArgs.character - 1 }
           }
         }
-        const definitionResponse = await lspClient?.request(
+        const definitionResponse: any = await lspClient?.request(
           defLookUpPayload.method,
           defLookUpPayload.params
         )
         console.error(definitionResponse)
 
-        toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: String(definitionResponse) })
+        const content = `${definitionResponse.uri} at ${definitionResponse.range.start.line}:${definitionResponse.range.start.character}`
+
+        toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content })
       }
     }
 
