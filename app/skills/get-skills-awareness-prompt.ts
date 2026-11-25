@@ -19,8 +19,10 @@ Load the full skill instructions when relevant to the current task.
 ${skills.map(skill =>
     `name: ${skill.name}\ndescription: ${skill.description}\nfilePath: ${skill.filePath}`
   ).join("\n\n")}
-  
-If a skill matches the user's request, call the Skill tool with its name and follow the instructions it returns.`;
+
+**Notes:**
+- If a skill matches the user's request, call the Skill tool with its name and follow the instructions it returns.
+- Skills that define \`context: fork\` in their frontmatter must be executed by a subagent rather than directly by the main agent.`;
 }
 
 export function getSkillAwarenessPrompt(): string {
