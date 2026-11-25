@@ -279,27 +279,46 @@ export class Tools {
 
           console.error(JSON.stringify(findReferenceResponse))
 
-          const references: Record<string, [number, number][]> = findReferenceResponse.reduce(
-            (acc: any, next: any) => {
-              var path = basename(next.uri)
-              acc[path] ??= [];
-
-              acc[path].push([
-                next.range.start.line - 1,
-                next.range.start.character - 1,
-              ]);
-
-              return acc;
-            },
-            {} as Record<string, [number, number][]>,
-          );
-
-          console.error(JSON.stringify(references))
-
-          for (const [key, value] of Object.entries(references)) {
-            content.concat(`\n${key}:\n${value.map(el => `Line ${el[0]}:${el[1]}`).join("\n\t")}`)
-            console.error(content)
+          for (const value of findReferenceResponse) {
+            content.concat(`${basename(value.uri)} at ${value.range.start.line + 1, value.range.start.character + 1}\n`)
           }
+          console.log(content)
+
+
+          // const references: Record<string, [number, number][]> = findReferenceResponse.reduce(
+          //   (acc: any, next: any) => {
+          //     var path = basename(next.uri)
+          //     acc[path] ??= [];
+
+          //     acc[path].push([
+          //       next.range.start.line + 1,
+          //       next.range.start.character + 1,
+          //     ]);
+
+          //     return acc;
+          //   },
+          //   {} as Record<string, [number, number][]>,
+          // );
+
+          // console.error(JSON.stringify(references))         // const references: Record<string, [number, number][]> = findReferenceResponse.reduce(
+          //   (acc: any, next: any) => {
+          //     var path = basename(next.uri)
+          //     acc[path] ??= [];
+
+          //     acc[path].push([
+          //       next.range.start.line + 1,
+          //       next.range.start.character + 1,
+          //     ]);
+
+          //     return acc;
+          //   },
+          //   {} as Record<string, [number, number][]>,
+          // );
+
+          // for (const [key, value] of Object.entries(references)) {
+          //   content.concat(`\n${key}:\n${value.map(el => `Line ${el[0]}:${el[1]}`).join("\n\t")}`)
+          //   console.error(content)
+          // }
         }
 
         toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content })
