@@ -12,7 +12,7 @@ async function main() {
     model,
     prompt.startsWith("/") ?
       prompt :
-      "You are the main agent. You must follow strictly what is prompted to you. Answer exactly what the prompt is asking to. Execute the following prompt: " + prompt
+      "You are the main agent. You must follow strictly what is prompted to you. Answer exactly what the prompt is asking to. Also, you must follow strictly what is stated in the skills guidances in IMPORTANT NOTES. Execute the following prompt: " + prompt
   )
   // console.log(mainAgentLoopResponse)
 }
