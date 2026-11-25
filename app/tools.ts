@@ -6,6 +6,7 @@ import { getSkillBodyFormatted } from "./skills";
 import { agentLoop, lspClient } from "./agent-loop";
 import { client, model } from "./config";
 import { pathToFileURL } from "node:url";
+import { basename } from "node:path";
 
 export class Tools {
   static AVAILABLE_TOOLS: OpenAI.Chat.Completions.ChatCompletionTool[] = [
@@ -239,7 +240,7 @@ export class Tools {
         )
         console.error(definitionResponse)
 
-        const content = `${definitionResponse.uri} at ${definitionResponse.range.start.line}:${definitionResponse.range.start.character}`
+        const content = `${basename(definitionResponse.uri)} at ${definitionResponse.range.start.line + 1}:${definitionResponse.range.start.character + 1}`
 
         toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content })
       }
