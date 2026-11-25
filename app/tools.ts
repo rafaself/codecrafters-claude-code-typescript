@@ -203,8 +203,7 @@ export class Tools {
         );
         toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: "Skill ran in a separate context and returned:" + String(subagentMessage) });
       } else if (toolCall.function?.name === "LSP") {
-        const functionArgs = JSON.parse(toolCall.function.arguments);
-        console.log(functionArgs)
+        // const functionArgs = JSON.parse(toolCall.function.arguments);
         // const response = await lspClient?.request(functionArgs.operation, { line: functionArgs.line, character: functionArgs.character, filePath: functionArgs.filePath })
         toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: String("LSP server not available by now.") })
       }
