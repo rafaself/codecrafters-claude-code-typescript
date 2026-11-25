@@ -163,7 +163,7 @@ export class Tools {
         const functionArgs = JSON.parse(toolCall.function.arguments);
         const prompt = functionArgs.prompt
         const subagentMessage = await agentLoop(client, model, prompt)
-        toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: String(subagentMessage) })
+        toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: "Skill ran in a separate context and returned:" + String(subagentMessage) })
       }
     }
 
