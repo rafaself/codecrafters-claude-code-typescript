@@ -15,12 +15,15 @@ export async function agentLoop(client: OpenAI, model: string, prompt: string) {
   depth += 1;
 
   const messages: ChatCompletionMessageParam[] = [];
-  var systemPrompt = "You are the main agent. You must follow strictly what is prompted to you. Answer exactly what the prompt is asking to. Also, you must follow strictly what is stated in the skills guidances in IMPORTANT NOTES and must execute what is in the body of the skill if it's your duty.";
 
-  const skillsBasePrompt = getSkillAwarenessPrompt();
-  if (skillsBasePrompt) systemPrompt = systemPrompt.concat(skillsBasePrompt);
+  if (depth === 0) {
+    var systemPrompt = "You are the main agent. You must follow strictly what is prompted to you. Answer exactly what the prompt is asking to. Also, you must follow strictly what is stated in the skills guidances in IMPORTANT NOTES and must execute what is in the body of the skill if it's your duty.";
 
-  messages.push({ role: "system", content: systemPrompt });
+    const skillsBasePrompt = getSkillAwarenessPrompt();
+    if (skillsBasePrompt) systemPrompt = systemPrompt.concat(skillsBasePrompt);
+
+    messages.push({ role: "system", content: systemPrompt });
+  }
 
   if (prompt.startsWith("/")) {
     const skillBodyFormattedArr = buildSkillPromptsArr(prompt)
