@@ -210,7 +210,7 @@ export class Tools {
         const uri = pathToFileURL(functionArgs.filePath).href
 
         console.error(uri)
-        fileContent = this.readFileSyncTool(functionArgs.file_path);
+        fileContent = this.readFileSyncTool(functionArgs.filePath);
         const notificationPayload = {
           method: "textDocument/didOpen",
           params: {
