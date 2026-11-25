@@ -12,13 +12,15 @@ export function getSkillBodyFormatted(skillName: string, ...skillArgs: string[])
 
   var skillBody = skill.body
 
-  skillBody = skillBody.replace(/\$(ARGUMENTS|\d+)\b/g, (match, key) => {
-    if (key === "ARGUMENTS") {
-      return skillArgs.join(" ");
-    }
+  if (skillArgs.length) {
+    skillBody = skillBody.replace(/\$(ARGUMENTS|\d+)\b/g, (match, key) => {
+      if (key === "ARGUMENTS") {
+        return skillArgs.join(" ");
+      }
 
-    return skillArgs[Number(key)] ?? match;
-  });
+      return skillArgs[Number(key)] ?? match;
+    });
+  }
 
   // console.log("Skill name: " + skillName + " Skill args: " + skillArgs + " Skill body: " + skillBody)
 
