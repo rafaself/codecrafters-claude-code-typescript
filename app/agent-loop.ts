@@ -20,6 +20,7 @@ export async function agentLoop(client: OpenAI, model: string, prompt: string) {
 
   const skillBodyFormattedArr = buildSkillPromptsArr(prompt)
   if (skillBodyFormattedArr.length) {
+    console.log(skillBodyFormattedArr[0])
     skillBodyFormattedArr.forEach(skillBody => messages.push({ role: "user", content: skillBody }))
   } else {
     messages.push({ role: "user", content: prompt })
