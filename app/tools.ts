@@ -157,6 +157,7 @@ export class Tools {
         toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: result });
       } else if (toolCall.function?.name === 'LoadSkill') {
         const functionArgs = JSON.parse(toolCall.function.arguments);
+        console.log(functionArgs)
         const skillBodyFormatted = getSkillBodyFormatted(functionArgs.name, functionArgs.args?.split(" "));
         toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: skillBodyFormatted ?? "" })
       } else if (toolCall.function?.name === 'CallSubagent') {
@@ -164,8 +165,8 @@ export class Tools {
         const prompt = functionArgs.prompt;
         console.log("Subagent prompt: " + prompt);
         const subagentMessage = await agentLoop(
-          client, 
-          model, 
+          client,
+          model,
           "You are a subagent, so you must run skills with context fork and not call a subagent again. The prompt given to you is: " + prompt
         );
         toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: "Skill ran in a separate context and returned:" + String(subagentMessage) });
