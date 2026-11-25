@@ -230,7 +230,7 @@ export class Tools {
           method: "textDocument/definition",
           params: {
             textDocument: { uri },
-            position: { line: functionArgs.line, character: functionArgs.character }
+            position: { line: functionArgs.line - 1, character: functionArgs.character - 1 }
           }
         }
         const definitionResponse = await lspClient?.request(
