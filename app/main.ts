@@ -23,8 +23,6 @@ async function main() {
     messages.push({ role: "user", content: prompt })
   }
 
-  console.log(messages)
-
   do {
     const response = await callApi(client, model, messages)
     var choices = response.choices
