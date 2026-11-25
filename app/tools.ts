@@ -157,9 +157,9 @@ export class Tools {
         toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: result });
       } else if (toolCall.function?.name === 'LoadSkill') {
         const functionArgs = JSON.parse(toolCall.function.arguments);
-        if (functionArgs.args) {
-          console.log(functionArgs)
-        }
+        // if (functionArgs.args) {
+        //   console.log(functionArgs)
+        // }
         const skillBodyFormatted = getSkillBodyFormatted(functionArgs.name, functionArgs.args?.split(" "));
         toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: skillBodyFormatted ?? "" })
       } else if (toolCall.function?.name === 'CallSubagent') {
