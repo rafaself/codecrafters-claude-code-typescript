@@ -280,7 +280,7 @@ export class Tools {
           console.error(JSON.stringify(findReferenceResponse))
 
           for (const value of findReferenceResponse) {
-            content.concat(`${basename(value.uri)} at ${value.range.start.line + 1, value.range.start.character + 1}\n`)
+            content = content.concat(`${basename(value.uri)} at ${value.range.start.line + 1, value.range.start.character + 1}\n`)
           }
           console.log(content)
 
