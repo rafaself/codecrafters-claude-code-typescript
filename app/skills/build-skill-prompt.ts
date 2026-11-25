@@ -16,7 +16,6 @@ export function buildSkillPromptsArr(prompt: string) {
   var skillsCandidatesArr = firstArgIndex !== -1 ? promptArr.slice(0, firstArgIndex + 1) : promptArr;
   var skillsNames = []
   var lastSkillIndex = 0;
-  console.log(prompt, skillsCandidatesArr)
 
   for (var i = 0; i < skillsCandidatesArr.length; i++) {
     var skillName = skillsCandidatesArr[i].replace("/", "")
@@ -30,8 +29,6 @@ export function buildSkillPromptsArr(prompt: string) {
 
   var skillsPrompts: string[] = []
   skillsNames.forEach(skillName => {
-    console.log("Logging skills names and args: ")
-    console.log(skillName, ...skillArgs)
     var skillBodyFormatted = getSkillBodyFormatted(skillName, ...skillArgs)
     if (!skillBodyFormatted) return;
     skillsPrompts.push(skillBodyFormatted)
