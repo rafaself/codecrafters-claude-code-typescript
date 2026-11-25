@@ -5,6 +5,7 @@ import type { ChatCompletion, ChatCompletionToolMessageParam } from "openai/reso
 import { getSkillBodyFormatted } from "./skills";
 import { agentLoop, lspClient } from "./agent-loop";
 import { client, model } from "./config";
+import { pathToFileURL } from "node:url";
 
 export class Tools {
   static AVAILABLE_TOOLS: OpenAI.Chat.Completions.ChatCompletionTool[] = [
@@ -204,9 +205,40 @@ export class Tools {
         );
         toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: "Skill ran in a separate context and returned:" + String(subagentMessage) });
       } else if (toolCall.function?.name === "LSP") {
-        // const functionArgs = JSON.parse(toolCall.function.arguments);
-        // const response = await lspClient?.request(functionArgs.operation, { line: functionArgs.line, character: functionArgs.character, filePath: functionArgs.filePath })
-        toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: String("LSP server not available by now.") })
+        const functionArgs = JSON.parse(toolCall.function.arguments);
+        const uri = pathToFileURL(functionArgs.filePath).href
+
+        const notificationPayload = {
+          method: "textDocument/didOpen",
+          params: {
+            textDocument: {
+              uri,
+              languageId: "python",
+              version: 1,
+              text: "<complete contents of checkout.py>"
+            }
+          }
+        }
+        const notificationResponse = await lspClient?.notify(
+          notificationPayload.method,
+          notificationPayload.params
+        )
+        console.error(notificationResponse)
+
+        const defLookUpPayload = {
+          method: "textDocument/definition",
+          params: {
+            textDocument: { "uri": "file:///project/checkout.py" },
+            position: { "line": 4, "character": 11 }
+          }
+        }
+        const definitionResponse = await lspClient?.request(
+          defLookUpPayload.method,
+          defLookUpPayload.params
+        )
+        console.error(definitionResponse)
+
+        toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: String(definitionResponse) })
       }
     }
 
