@@ -10,7 +10,7 @@ import { getSkillBodyFormatted } from "./get-skill-body-formatted"
   That token and everything after it become the argument text for every skill you expanded.
 */
 export function buildSkillPromptsArr(prompt: string) {
-  var promptArr = prompt.split(" ");
+  var promptArr = prompt.split("You are the main agent. You must follow strictly what is prompted to you. Answer exactly what the prompt is asking to. Execute the following prompt: ")[1].split(" ");
   var firstArgIndex = promptArr.findIndex(el => !el.startsWith('/'))
 
   var skillsCandidatesArr = promptArr.slice(0, firstArgIndex)
