@@ -195,6 +195,7 @@ export class Tools {
       } else if (toolCall.function?.name === 'CallSubagent') {
         const functionArgs = JSON.parse(toolCall.function.arguments);
         const prompt = functionArgs.prompt;
+        console.error("[LOG] Calling subagent...")
         console.log("Subagent prompt: " + prompt);
         const subagentMessage = await agentLoop(
           client,
