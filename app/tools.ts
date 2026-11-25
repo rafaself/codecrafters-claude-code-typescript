@@ -163,7 +163,7 @@ export class Tools {
         console.log("Calling subagent...")
         const functionArgs = JSON.parse(toolCall.function.arguments);
         const prompt = functionArgs.prompt
-        const subagentMessage = await agentLoop(client, model, "You are a subagent, the prompt given to you is: " + prompt)
+        const subagentMessage = await agentLoop(client, model, "You are a subagent, so you must run skills with context fork and not call a subagent again. The prompt given to you is: " + prompt)
         toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: "Skill ran in a separate context and returned:" + String(subagentMessage) })
       }
     }

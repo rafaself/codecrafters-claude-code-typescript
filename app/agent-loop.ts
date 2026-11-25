@@ -4,7 +4,12 @@ import { buildSkillPromptsArr, getSkillAwarenessPrompt } from "./skills";
 import callApi from "./call_api";
 import { Tools } from "./tools";
 
+var depth = 0;
+
 export async function agentLoop(client: OpenAI, model: string, prompt: string) {
+  if (depth > 1) throw Error('Maximum depth stack for subagents reached.')
+  depth += 1;
+
   const messages: ChatCompletionMessageParam[] = [];
   var systemPrompt = "";
 
