@@ -20,8 +20,7 @@ ${skills.map(skill =>
     `name: ${skill.name}\ndescription: ${skill.description}\nfilePath: ${skill.filePath}`
   ).join("\n\n")}
   
-If a skill matches the user's request, call the Skill tool with its name
-and follow the instructions it returns.`;
+If a skill matches the user's request, call the Skill tool with its name and follow the instructions it returns.`;
 }
 
 export function getSkillAwarenessPrompt(): string {
