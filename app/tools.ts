@@ -213,7 +213,7 @@ export class Tools {
           method: "textDocument/didOpen",
           params: {
             textDocument: {
-              uri: "file:///project/checkout.py",
+              uri,
               languageId: "python",
               version: 1,
               text: "from pricing import total as invoice_total\n\n\ndef checkout_total() -> int:\n    return invoice_total(250, 2)\n"
@@ -229,8 +229,8 @@ export class Tools {
         const defLookUpPayload = {
           method: "textDocument/definition",
           params: {
-            textDocument: { "uri": "file:///project/checkout.py" },
-            position: { "line": 4, "character": 11 }
+            textDocument: { uri },
+            position: { line: functionArgs.line, character: functionArgs.character }
           }
         }
         const definitionResponse = await lspClient?.request(
