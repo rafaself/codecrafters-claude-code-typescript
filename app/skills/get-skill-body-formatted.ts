@@ -20,7 +20,7 @@ export function getSkillBodyFormatted(skillName: string, ...skillArgs: string[])
     return skillArgs[Number(key)] ?? match;
   });
 
-  console.log("Skill name: " + skillName + " Skill args: " + skillArgs + " Skill body: " + skillBody)
+  // console.log("Skill name: " + skillName + " Skill args: " + skillArgs + " Skill body: " + skillBody)
 
   return skillBody
 }
