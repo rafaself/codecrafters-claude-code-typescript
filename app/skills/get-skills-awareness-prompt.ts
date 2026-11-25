@@ -20,7 +20,7 @@ ${skills.map(skill =>
     `name: ${skill.name}\ndescription: ${skill.description}\ncontext: ${skill.context}\nfilePath: ${skill.filePath}`
   ).join("\n\n")}
 
-**Notes:**
+## IMPORTANT NOTES
 - If a skill matches the user's request, call the Skill tool with its name and follow the instructions it returns.
 \- If you are the main agent, you must load the body of any skill that declares \`context: fork\` in its frontmatter and pass it to a subagent as part of its prompt, rather than executing the skill yourself. You must pass exactly the body of the skill, without any other text more.
 - Skills that define \`context: fork\` in their frontmatter must be executed by a subagent rather than directly by the main agent.`;
