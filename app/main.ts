@@ -1,39 +1,15 @@
-import type { ChatCompletionMessageParam } from "openai/resources";
-import { bootstrap } from "./bootstrap";
-import { Tools } from "./tools";
-import callApi from "./call_api";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
-import { getAvailableSkills, getSkillBodyFormatted, getSkillAwarenessPrompt, buildSkillPromptsArr } from "./skills";
+import { agentLoop } from "./agent-loop";
+import { client, model } from "./config";
 
 async function main() {
-  const { client, model, prompt } = bootstrap();
-  const messages: ChatCompletionMessageParam[] = [];
-  var systemPrompt = "";
-
-  const skillsBasePrompt = getSkillAwarenessPrompt();
-  if (skillsBasePrompt) systemPrompt = systemPrompt.concat(skillsBasePrompt);
-
-  if (systemPrompt) messages.push({ role: "system", content: systemPrompt });
-
-  const skillBodyFormattedArr = buildSkillPromptsArr(prompt)
-  if (skillBodyFormattedArr.length) {
-    skillBodyFormattedArr.forEach(skillBody => messages.push({ role: "user", content: skillBody }))
-  } else {
-    messages.push({ role: "user", content: prompt })
+  const [, , flag, prompt] = process.argv;
+  if (flag !== "-p" || !prompt) {
+    throw new Error("error: -p flag is required");
   }
 
-  do {
-    const response = await callApi(client, model, messages)
-    var choices = response.choices
-    messages.push(...choices.map(choice => choice.message))
-    const toolCallsMessages = Tools.handleToolCalls(choices)
-    if (toolCallsMessages.length) {
-      messages.push(...toolCallsMessages)
-    }
-  } while (choices.some(choice => choice.finish_reason !== 'stop'));
+  const mainAgentLoopResponse = await agentLoop(client, model, prompt)
 
-  console.log(messages.at(-1)?.content)
+  console.log(mainAgentLoopResponse)
 }
 
 main();

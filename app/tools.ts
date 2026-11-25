@@ -4,6 +4,8 @@ import type OpenAI from "openai";
 import type { ChatCompletion, ChatCompletionToolMessageParam } from "openai/resources";
 import { properties } from "zod";
 import { getSkillBody, getSkillBodyFormatted } from "./skills";
+import { agentLoop } from "./agent-loop";
+import { client, model } from "./config";
 
 export class Tools {
   static AVAILABLE_TOOLS: OpenAI.Chat.Completions.ChatCompletionTool[] = [
@@ -82,6 +84,22 @@ export class Tools {
           }
         }
       }
+    },
+    {
+      type: "function",
+      function: {
+        name: "CallSubagent",
+        description: "Call a subagent to handle a task.",
+        parameters: {
+          type: "object",
+          required: ["prompt"],
+          additionalProperties: false,
+          prompt: {
+            type: "string",
+            description: "The prompt to be sent to the subagent."
+          }
+        }
+      }
     }
   ]
 
@@ -108,7 +126,7 @@ export class Tools {
     })
   }
 
-  static handleToolCalls(choices: ChatCompletion.Choice[]): ChatCompletionToolMessageParam[] {
+  static async handleToolCalls(choices: ChatCompletion.Choice[]): Promise<ChatCompletionToolMessageParam[]> {
     const toolCalls = choices.flatMap(
       choice => choice.message.tool_calls
         ?.filter(toolCall => toolCall.type === 'function') ?? []
@@ -141,6 +159,11 @@ export class Tools {
         const functionArgs = JSON.parse(toolCall.function.arguments);
         const skillBodyFormatted = getSkillBodyFormatted(functionArgs.name, functionArgs.args?.split(" "));
         toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: skillBodyFormatted ?? "" })
+      } else if (toolCall.function?.name === 'CallSubagent') {
+        const functionArgs = JSON.parse(toolCall.function.arguments);
+        const prompt = functionArgs.prompt
+        const subagentMessage = await agentLoop(client, model, prompt)
+        toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: String(subagentMessage) })
       }
     }
 
