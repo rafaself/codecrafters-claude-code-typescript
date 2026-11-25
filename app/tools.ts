@@ -229,6 +229,7 @@ export class Tools {
         console.error(notificationResponse)
 
         var defLookUpPayload: any = {};
+        var content = ""
 
         if (functionArgs.operation === "goToDefinition") {
           defLookUpPayload = {
@@ -238,24 +239,64 @@ export class Tools {
               position: { line: functionArgs.line - 1, character: functionArgs.character - 1 }
             }
           }
+          const definitionResponse: any = await lspClient?.request(
+            defLookUpPayload.method,
+            defLookUpPayload.params
+          )
+          content = `${basename(definitionResponse.uri)} at ${definitionResponse.range.start.line + 1}:${definitionResponse.range.start.character + 1}`
         } else if (functionArgs.operation === "findReferences") {
           defLookUpPayload = {
             method: "textDocument/references",
             params: {
               textDocument: { uri },
               position: { line: functionArgs.line - 1, character: functionArgs.character - 1 },
-              context: { "includeDeclaration": true }
+              context: { includeDeclaration: true }
             }
           }
+          /* 
+            Response example:
+            [
+              {
+                "uri": "file:///project/reports.py",
+                "range": {
+                  "start": {"line": 4, "character": 11},
+                  "end": {"line": 4, "character": 16}
+                }
+              },
+              {
+                "uri": "file:///project/reports.py",
+                "range": {
+                  "start": {"line": 4, "character": 27},
+                  "end": {"line": 4, "character": 32}
+                }
+              }
+            ]
+          */
+          const findReferenceResponse: any = await lspClient?.request(
+            defLookUpPayload.method,
+            defLookUpPayload.params
+          )
+
+          const references: Record<string, [number, number][]> = findReferenceResponse.reduce(
+            (acc: any, next: any) => {
+              var path = basename(next.uri)
+              acc[path] ??= [];
+
+              acc[path].push([
+                next.range.start.line - 1,
+                next.range.start.character - 1,
+              ]);
+
+              return acc;
+            },
+            {} as Record<string, [number, number][]>,
+          );
+
+          for (const [key, value] of Object.entries(references)) {
+            content.concat(`\n${key}:\n${value.map(el => `Line ${el[0]}:${el[1]}`).join("\n\t")}`)
+            console.error(content)
+          }
         }
-
-        const definitionResponse: any = await lspClient?.request(
-          defLookUpPayload.method,
-          defLookUpPayload.params
-        )
-        console.error(definitionResponse)
-
-        const content = `${basename(definitionResponse.uri)} at ${definitionResponse.range.start.line + 1}:${definitionResponse.range.start.character + 1}`
 
         toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content })
       }
