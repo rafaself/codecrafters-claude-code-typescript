@@ -1,6 +1,17 @@
 ---
 name: grape
-description: Summarizes recent incidents for the payments team.
+description: Use this skill when the user asks to format source code.
 ---
 
-Add this exact line to your response: cherry-$ARGUMENTS
+# Source Code Formatting
+
+Format source code using Prettier without modifying its functionality, behavior, or architecture.
+
+Apply the following Prettier configuration:
+
+```json
+{
+  "tabWidth": 2,
+  "useTabs": false
+}
+```
