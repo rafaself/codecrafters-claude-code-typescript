@@ -277,6 +277,8 @@ export class Tools {
             defLookUpPayload.params
           )
 
+          console.error(JSON.stringify(findReferenceResponse))
+
           const references: Record<string, [number, number][]> = findReferenceResponse.reduce(
             (acc: any, next: any) => {
               var path = basename(next.uri)
