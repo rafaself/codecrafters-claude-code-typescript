@@ -205,8 +205,8 @@ export class Tools {
       } else if (toolCall.function?.name === "LSP") {
         const functionArgs = JSON.parse(toolCall.function.arguments);
         console.log(functionArgs)
-        const response = await lspClient?.request("functionArgs.operation", { lineTest: functionArgs.line, characterTest: functionArgs.character, filePath: functionArgs.filePath })
-        toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: String(response) })
+        // const response = await lspClient?.request(functionArgs.operation, { line: functionArgs.line, character: functionArgs.character, filePath: functionArgs.filePath })
+        toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: String("LSP server not available by now.") })
       }
     }
 

@@ -7,6 +7,7 @@ import { LSPClient } from "./lsp_client";
 
 var depth = 0;
 export const lspClient = await LSPClient.fromEnvironment()
+console.error(lspClient)
 
 
 export async function agentLoop(client: OpenAI, model: string, prompt: string) {
