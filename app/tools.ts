@@ -294,6 +294,8 @@ export class Tools {
             {} as Record<string, [number, number][]>,
           );
 
+          console.error(JSON.stringify(references))
+
           for (const [key, value] of Object.entries(references)) {
             content.concat(`\n${key}:\n${value.map(el => `Line ${el[0]}:${el[1]}`).join("\n\t")}`)
             console.error(content)
