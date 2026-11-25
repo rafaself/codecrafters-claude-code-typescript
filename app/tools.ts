@@ -112,7 +112,7 @@ export class Tools {
           properties: {
             operation: {
               type: "string",
-              enum: ["goToDefinition"]
+              enum: ["goToDefinition", "findReferences"]
             },
             filePath: {
               type: "string",
@@ -227,13 +227,27 @@ export class Tools {
         )
         console.error(notificationResponse)
 
-        const defLookUpPayload = {
-          method: "textDocument/definition",
-          params: {
-            textDocument: { uri },
-            position: { line: functionArgs.line - 1, character: functionArgs.character - 1 }
+        var defLookUpPayload: any = {};
+
+        if (functionArgs.operation === "goToDefinition") {
+          defLookUpPayload = {
+            method: "textDocument/definition",
+            params: {
+              textDocument: { uri },
+              position: { line: functionArgs.line - 1, character: functionArgs.character - 1 }
+            }
+          }
+        } else if (functionArgs.operation === "findReferences") {
+          defLookUpPayload = {
+            method: "textDocument/references",
+            params: {
+              textDocument: { uri },
+              position: { line: functionArgs.line - 1, character: functionArgs.character - 1 },
+              context: { "includeDeclaration": true }
+            }
           }
         }
+
         const definitionResponse: any = await lspClient?.request(
           defLookUpPayload.method,
           defLookUpPayload.params
