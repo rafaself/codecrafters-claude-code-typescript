@@ -178,7 +178,7 @@ export class Tools {
         const functionArgs = JSON.parse(toolCall.function.arguments);
         const uri = pathToFileURL(functionArgs.file_path).href
         fileContent = this.readFileSyncTool(functionArgs.file_path);
-
+        console.error("WriteFile: " + JSON.stringify(functionArgs))
         const notificationPayload = {
           method: "textDocument/didOpen",
           params: {
@@ -253,7 +253,8 @@ export class Tools {
         const functionArgs = JSON.parse(toolCall.function.arguments);
         const uri = pathToFileURL(functionArgs.filePath).href
 
-        console.error(uri)
+        console.error("LSP: " + JSON.stringify(functionArgs))
+
         fileContent = this.readFileSyncTool(functionArgs.filePath);
         const notificationPayload = {
           method: "textDocument/didOpen",
@@ -270,7 +271,6 @@ export class Tools {
           notificationPayload.method,
           notificationPayload.params
         )
-        console.error(notificationResponse)
 
         var defLookUpPayload: any = {};
         var content = ""
@@ -321,8 +321,6 @@ export class Tools {
             defLookUpPayload.params
           )
 
-          console.error(JSON.stringify(findReferenceResponse))
-
           if (!findReferenceResponse.length) {
             content = "No references found."
           } else {
@@ -330,7 +328,7 @@ export class Tools {
               content = content.concat(`${basename(value.uri)} at ${value.range.start.line + 1}:${value.range.start.character + 1}\n`)
             }
           }
-          console.log(content)
+          // console.log(content) maybe important
 
 
           // const references: Record<string, [number, number][]> = findReferenceResponse.reduce(
