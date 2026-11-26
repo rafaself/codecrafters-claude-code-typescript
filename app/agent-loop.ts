@@ -49,11 +49,11 @@ export async function agentLoop(client: OpenAI, model: string, prompt: string) {
       }
     } while (choices.some(choice => choice.finish_reason !== 'stop'));
   }
-  catch (e) {
+  catch (e: any) {
     if (e instanceof APIError) {
       console.error('[ERROR] Details:', JSON.stringify(e.error, null, 2));
     } else {
-      console.error('[ERROR] Plain Details:', e);
+      console.error('[ERROR] Plain Details:', JSON.stringify(e.error, null, 2));
     }
     throw e;
   }
