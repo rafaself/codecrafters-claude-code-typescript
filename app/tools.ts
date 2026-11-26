@@ -285,7 +285,7 @@ export class Tools {
             ]
           */
           const findReferenceResponse: any = await lspClient?.request(
-            defLookUpPayload.method,
+            "textDocument/didClose",
             defLookUpPayload.params
           )
 
@@ -336,6 +336,19 @@ export class Tools {
           //   console.error(content)
           // }
         }
+
+        const closeNotificationPayload = {
+          method: "textDocument/didOpen",
+          params: {
+            textDocument: {
+              uri,
+            }
+          }
+        }
+        await lspClient?.notify(
+          closeNotificationPayload.method,
+          closeNotificationPayload.params
+        )
 
         toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content })
       }
