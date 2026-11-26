@@ -283,13 +283,13 @@ export class Tools {
 
           const notificationsResponse: any = await lspClient?.notifications()
 
-          for (const notification of notificationsResponse ?? []) {
+          for (const notification of notificationsResponse.notifications ?? []) {
             if (notification.method !== "textDocument/publishDiagnostics") continue;
 
             const { uri, version, diagnostics } = notification.params;
             const docNotificatedCurrentVersion = lspDocumentsVersions.get(uri)
 
-            if (version !== undefined && currentVersion !== undefined && version !== currentVersion) continue
+            if (version !== undefined && docNotificatedCurrentVersion !== undefined && version !== docNotificatedCurrentVersion) continue
 
             documentsDiagnostics.set(uri, diagnostics)
           }
