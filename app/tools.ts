@@ -371,6 +371,10 @@ export class Tools {
       // }
 
       else if (toolCall.function?.name === "LSPSearch") {
+        console.log(functionArgs.filePath)
+        console.log(functionArgs)
+        console.log(uri)
+
         const uri = pathToFileURL(functionArgs.filePath).href
         var defLookUpPayload: any = {};
 
