@@ -8,7 +8,24 @@ import { client, model } from "./config";
 import { pathToFileURL } from "node:url";
 import { basename } from "node:path";
 
+enum Severity {
+  Error = 1,
+  Warning,
+  Information,
+  Hint
+}
+
+interface Diagnostic {
+  range: {
+    start: { line: number, character: number },
+    end: { line: number, character: number }
+  },
+  severity: Severity,
+  message: string
+}
+
 const lspDocumentsVersions = new Map<string, number>();
+const documentsDiagnostics = new Map<string, Diagnostic>();
 
 export class Tools {
   static AVAILABLE_TOOLS: OpenAI.Chat.Completions.ChatCompletionTool[] = [
@@ -263,12 +280,18 @@ export class Tools {
             changeNotificationPayload.params
           )
           lspDocumentsVersions.set(uri, newVersion)
+
+          const notificationsResponse: any = await lspClient?.notifications()
+          const notification = notificationsResponse.notifications[0]
+          if (notification.method === "textDocument/publishDiagnostics" && notification.params.uri === uri && notification.params.version === newVersion) {
+            documentsDiagnostics.set(uri, notification.diagnostics)
+          }
         }
 
         // Final LSP File Change Handler
 
 
-        toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: "Content written to the file." });
+        toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: `Content written to the file. Latest diagnostics: ${documentsDiagnostics.get(uri)}.` });
       }
 
       else if (toolCall.function?.name === 'BashCommand') {
