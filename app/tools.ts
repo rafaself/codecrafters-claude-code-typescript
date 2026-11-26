@@ -138,7 +138,7 @@ export class Tools {
       type: "function",
       function: {
         name: "LSPOpenFileNotification",
-        description: "Notify the LSP server that a file has been opened.",
+        description: "Notify the LSP server that a file has been opened. You must open a file before any operations within the file.",
         parameters: {
           type: "object",
           required: ["filePath"],
