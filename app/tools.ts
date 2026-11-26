@@ -7,7 +7,8 @@ import { agentLoop, lspClient } from "./agent-loop";
 import { client, model } from "./config";
 import { pathToFileURL } from "node:url";
 import { basename } from "node:path";
-import { string, type properties } from "zod";
+
+const lspDocumentsVersions = new Map<string, number>();
 
 export class Tools {
   static AVAILABLE_TOOLS: OpenAI.Chat.Completions.ChatCompletionTool[] = [
@@ -223,12 +224,9 @@ export class Tools {
     if (!toolCalls.length) return []
 
     var content: string = "";
-    const lspDocumentsVersions = new Map<string, number>();
     const toolCallsMessages: ChatCompletionToolMessageParam[] = []
 
     for (const toolCall of toolCalls) {
-      console.error("Payload: " + JSON.stringify(toolCall.function))
-
       const functionArgs = JSON.parse(toolCall.function.arguments);
       content = "";
 
@@ -241,11 +239,11 @@ export class Tools {
         const functionArgs = JSON.parse(toolCall.function.arguments);
         const uri = pathToFileURL(functionArgs.filePath).href
         content = this.readFileSyncTool(functionArgs.filePath);
-        console.error("WriteFile: " + JSON.stringify(functionArgs))
+        console.error("[WriteFile] " + JSON.stringify(functionArgs))
 
         // Init LSP File Change Handler
         const currentVersion = lspDocumentsVersions.get(uri)
-        if (!currentVersion) console.error(`[ERROR didChange] No current version found for ${uri}.`)
+        if (!currentVersion) console.error(`[ERROR didChange] No current version found for ${uri} - ${lspDocumentsVersions.entries()}.`)
         const newVersion = currentVersion! + 1;
         const changeNotificationPayload = {
           method: "textDocument/didChange",
@@ -372,7 +370,6 @@ export class Tools {
 
       else if (toolCall.function?.name === "LSPSearch") {
         const uri = pathToFileURL(functionArgs.filePath).href
-        var defLookUpPayload: any = {};
 
         if (!lspDocumentsVersions.get(uri)) {
           const initialVersion = 1;
@@ -398,12 +395,12 @@ export class Tools {
             )
           } catch (e: any) {
             console.error("[ERROR HERE!]", JSON.stringify(e))
+            throw (e)
           }
         }
 
         if (functionArgs.operation === "goToDefinition") {
-          console.error("[DEFINITION] URI: " + uri)
-          defLookUpPayload = {
+          const definitionPayload = {
             method: "textDocument/definition",
             params: {
               textDocument: { uri },
@@ -411,14 +408,14 @@ export class Tools {
             }
           }
           const definitionResponse: any = await lspClient?.request(
-            defLookUpPayload.method,
-            defLookUpPayload.params
+            definitionPayload.method,
+            definitionPayload.params
           )
           content = `${basename(definitionResponse.uri)} at ${definitionResponse.range.start.line + 1}:${definitionResponse.range.start.character + 1}`
         }
 
         else if (functionArgs.operation === "findReferences") {
-          defLookUpPayload = {
+          const referencesPayload = {
             method: "textDocument/references",
             params: {
               textDocument: { uri },
@@ -446,8 +443,8 @@ export class Tools {
             ]
           */
           const findReferenceResponse: any = await lspClient?.request(
-            defLookUpPayload.method,
-            defLookUpPayload.params
+            referencesPayload.method,
+            referencesPayload.params
           )
 
           if (!findReferenceResponse?.length) {
@@ -461,7 +458,7 @@ export class Tools {
         toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content })
       }
 
-      console.error(JSON.stringify({ role: "tool", tool_call_id: toolCall.id, content }))
+      // console.error(JSON.stringify({ role: "tool", tool_call_id: toolCall.id, content }))
     }
 
     console.error(toolCallsMessages)
