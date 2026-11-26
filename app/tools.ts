@@ -301,23 +301,28 @@ export class Tools {
 
       else if (toolCall.function?.name === "LSPCloseFileNotification") {
         const uri = pathToFileURL(functionArgs.filePath).href
-        const closeNotificationPayload = {
-          method: "textDocument/didClose",
-          params: {
-            textDocument: {
-              uri,
+
+        if (!lspDocumentsVersions.get(uri)) content = `File **${uri}** has no version registered. Check if this file were opened before.`
+
+        else {
+          const closeNotificationPayload = {
+            method: "textDocument/didClose",
+            params: {
+              textDocument: {
+                uri,
+              }
             }
           }
+
+          const closeFileNotificationResponse = await lspClient?.notify(
+            closeNotificationPayload.method,
+            closeNotificationPayload.params
+          )
+
+          lspDocumentsVersions.delete(uri)
+
+          content = String(closeFileNotificationResponse)
         }
-
-        const closeFileNotificationResponse = await lspClient?.notify(
-          closeNotificationPayload.method,
-          closeNotificationPayload.params
-        )
-
-        lspDocumentsVersions.delete(uri)
-
-        content = String(closeFileNotificationResponse)
       }
 
       else if (toolCall.function?.name === "LSPChangeFileNotification") {
@@ -351,7 +356,9 @@ export class Tools {
         console.error("LSP: " + JSON.stringify(functionArgs))
         var defLookUpPayload: any = {};
 
-        if (functionArgs.operation === "goToDefinition") {
+        if (!lspDocumentsVersions.get(uri)) content = `File **${uri}** has no version registered. Check if this file were opened before.`
+
+        else if (functionArgs.operation === "goToDefinition") {
           defLookUpPayload = {
             method: "textDocument/definition",
             params: {
