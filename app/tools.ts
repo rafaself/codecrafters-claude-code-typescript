@@ -177,7 +177,7 @@ export class Tools {
       } else if (toolCall.function?.name === 'WriteFile') {
         const functionArgs = JSON.parse(toolCall.function.arguments);
         const uri = pathToFileURL(functionArgs.file_path).href
-        fileContent = this.readFileSyncTool(functionArgs.filePath);
+        fileContent = this.readFileSyncTool(functionArgs.file_path);
 
         const lspChangePayload = {
           method: "textDocument/didChange",
