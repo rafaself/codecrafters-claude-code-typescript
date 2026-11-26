@@ -371,7 +371,9 @@ export class Tools {
             defLookUpPayload.params
           )
           content = `${basename(definitionResponse.uri)} at ${definitionResponse.range.start.line + 1}:${definitionResponse.range.start.character + 1}`
-        } else if (functionArgs.operation === "findReferences") {
+        }
+
+        else if (functionArgs.operation === "findReferences") {
           defLookUpPayload = {
             method: "textDocument/references",
             params: {
