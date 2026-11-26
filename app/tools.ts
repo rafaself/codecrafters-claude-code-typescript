@@ -304,7 +304,15 @@ export class Tools {
               version !== currentVersion
             ) continue;
 
-            documentsDiagnostics.set(uri, diagnostics);
+            documentsDiagnostics.set(
+              uri,
+              diagnostics.map((diagnostic: Diagnostic) => ({
+                message: diagnostic.message,
+                severity: diagnostic.severity,
+                line: diagnostic.range.start.line - 1,
+                character: diagnostic.range.start.character - 1
+              }))
+            );
           }
         }
         // Final LSP File Change Handler
