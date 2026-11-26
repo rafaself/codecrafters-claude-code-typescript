@@ -241,6 +241,7 @@ export class Tools {
         content = this.readFileSyncTool(functionArgs.file_path);
         console.error("WriteFile: " + JSON.stringify(functionArgs))
 
+        // Init LSP File Change Handler
         const currentVersion = lspDocumentsVersions.get(uri)
         const newVersion = currentVersion! + 1;
         const closeNotificationPayload = {
@@ -250,13 +251,12 @@ export class Tools {
             contentChanges: [{ text: functionArgs.content }]
           }
         }
-
         await lspClient?.notify(
           closeNotificationPayload.method,
           closeNotificationPayload.params
         )
-
         lspDocumentsVersions.set(uri, newVersion)
+        // Final LSP File Change Handler
 
         this.writeFileSyncTool(functionArgs.file_path, functionArgs.content);
 

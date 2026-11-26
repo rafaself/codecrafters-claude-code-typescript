@@ -4,6 +4,7 @@ import { buildSkillPromptsArr, getSkillAwarenessPrompt } from "./skills";
 import callApi from "./call_api";
 import { Tools } from "./tools";
 import { LSPClient } from "./lsp_client";
+import { APIError } from "openai";
 
 var depth = 0;
 export const lspClient = await LSPClient.fromEnvironment()
@@ -35,15 +36,28 @@ export async function agentLoop(client: OpenAI, model: string, prompt: string) {
     messages.push({ role: "user", content: prompt })
   }
 
-  do {
-    const response = await callApi(client, model, messages)
-    var choices = response.choices
-    messages.push(...choices.map(choice => choice.message))
-    const toolCallsMessages = await Tools.handleToolCalls(choices)
-    if (toolCallsMessages.length) {
-      messages.push(...toolCallsMessages)
+  try {
+    do {
+      const response = await callApi(client, model, messages)
+
+      var choices = response.choices
+      messages.push(...choices.map(choice => choice.message))
+      const toolCallsMessages = await Tools.handleToolCalls(choices)
+      if (toolCallsMessages.length) {
+        messages.push(...toolCallsMessages)
+      }
+    } while (choices.some(choice => choice.finish_reason !== 'stop'));
+  }
+  catch (e) {
+    if (e instanceof APIError) {
+      console.error('Status:', e.status);
+      console.error('Message:', e.message);
+      console.error('Details:', JSON.stringify(e.error, null, 2));
+    } else {
+      console.error(e);
     }
-  } while (choices.some(choice => choice.finish_reason !== 'stop'));
+    throw e;
+  }
 
   if (messages.at(-1)?.content) console.log(messages.at(-1)?.content)
 }
