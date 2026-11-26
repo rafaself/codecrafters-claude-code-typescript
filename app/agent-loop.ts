@@ -42,7 +42,7 @@ export async function agentLoop(client: OpenAI, model: string, prompt: string) {
 
       var choices = response.choices
       messages.push(...choices.map(choice => choice.message))
-      console.error("Model Call")
+      console.error("[MODEL CALL ", depth, "]")
       const toolCallsMessages = await Tools.handleToolCalls(choices)
       if (toolCallsMessages.length) {
         messages.push(...toolCallsMessages)
@@ -53,7 +53,7 @@ export async function agentLoop(client: OpenAI, model: string, prompt: string) {
     if (e instanceof APIError) {
       console.error('[ERROR] Details:', JSON.stringify(e.error, null, 2));
     } else {
-      console.error(e);
+      console.error('[ERROR] Plain Details:', e);
     }
     throw e;
   }
