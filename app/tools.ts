@@ -409,7 +409,6 @@ export class Tools {
           }
         }
 
-
         if (functionArgs.operation === "goToDefinition") {
           console.error("[DEFINITION] URI: " + uri)
           defLookUpPayload = {
