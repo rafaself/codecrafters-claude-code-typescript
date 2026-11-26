@@ -177,6 +177,8 @@ export class Tools {
       } else if (toolCall.function?.name === 'WriteFile') {
         const functionArgs = JSON.parse(toolCall.function.arguments);
         const uri = pathToFileURL(functionArgs.file_path).href
+        fileContent = this.readFileSyncTool(functionArgs.filePath);
+
         const lspChangePayload = {
           method: "textDocument/didChange",
           params: {
@@ -184,9 +186,38 @@ export class Tools {
             contentChanges: [{ text: functionArgs.content }]
           }
         }
+        const notificationPayload = {
+          method: "textDocument/didOpen",
+          params: {
+            textDocument: {
+              uri,
+              languageId: "python",
+              version: 1,
+              text: fileContent
+            }
+          }
+        }
+        const notificationResponse = await lspClient?.notify(
+          notificationPayload.method,
+          notificationPayload.params
+        )
+
         const writeResponse = await lspClient?.request(
           lspChangePayload.method,
           lspChangePayload.params
+        )
+
+        const closeNotificationPayload = {
+          method: "textDocument/didClose",
+          params: {
+            textDocument: {
+              uri,
+            }
+          }
+        }
+        await lspClient?.notify(
+          closeNotificationPayload.method,
+          closeNotificationPayload.params
         )
         this.writeFileSyncTool(functionArgs.file_path, functionArgs.content);
         toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: "Content written to the file." });
@@ -338,7 +369,7 @@ export class Tools {
         }
 
         const closeNotificationPayload = {
-          method: "textDocument/didOpen",
+          method: "textDocument/didClose",
           params: {
             textDocument: {
               uri,
