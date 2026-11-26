@@ -402,7 +402,7 @@ export class Tools {
 
             await lspClient?.notify(
               didOpenPayload.method,
-              didOpenPayload
+              didOpenPayload.params
             )
           } catch (e) {
             console.error("[ERROR HERE!!]", e)
