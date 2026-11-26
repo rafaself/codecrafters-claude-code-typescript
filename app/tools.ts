@@ -275,6 +275,7 @@ export class Tools {
       }
 
       else if (toolCall.function?.name === "LSPOpenFileNotification") {
+        const fileContent = this.readFileSyncTool(functionArgs.filePath);
         const uri = pathToFileURL(functionArgs.filePath).href
         const didOpenPayload = {
           method: "textDocument/didOpen",
@@ -283,7 +284,7 @@ export class Tools {
               uri,
               languageId: "python",
               version: 1,
-              text: content
+              text: fileContent
             }
           }
         }
@@ -348,7 +349,6 @@ export class Tools {
       else if (toolCall.function?.name === "LSPSearch") {
         const uri = pathToFileURL(functionArgs.filePath).href
         console.error("LSP: " + JSON.stringify(functionArgs))
-        content = this.readFileSyncTool(functionArgs.filePath);
         var defLookUpPayload: any = {};
 
         if (functionArgs.operation === "goToDefinition") {
