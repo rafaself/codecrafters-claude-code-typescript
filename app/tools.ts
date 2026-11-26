@@ -244,7 +244,7 @@ export class Tools {
         // Init LSP File Change Handler
         const currentVersion = lspDocumentsVersions.get(uri)
         const newVersion = currentVersion! + 1;
-        const closeNotificationPayload = {
+        const changeNotificationPayload = {
           method: "textDocument/didChange",
           params: {
             textDocument: { uri, version: newVersion },
@@ -252,8 +252,8 @@ export class Tools {
           }
         }
         await lspClient?.notify(
-          closeNotificationPayload.method,
-          closeNotificationPayload.params
+          changeNotificationPayload.method,
+          changeNotificationPayload.params
         )
         lspDocumentsVersions.set(uri, newVersion)
         // Final LSP File Change Handler
@@ -390,9 +390,9 @@ export class Tools {
 
           lspDocumentsVersions.set(uri, initialVersion)
 
-          lspClient?.notify(
+          await lspClient?.notify(
             didOpenPayload.method,
-            didOpenPayload.params
+            didOpenPayload
           )
         }
 
