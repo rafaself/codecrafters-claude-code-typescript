@@ -182,7 +182,7 @@ export class Tools {
         const lspChangePayload = {
           method: "textDocument/didChange",
           params: {
-            textDocument: { uri },
+            textDocument: { uri, version: 2 },
             contentChanges: [{ text: functionArgs.content }]
           }
         }
@@ -199,7 +199,7 @@ export class Tools {
         }
         const notificationResponse = await lspClient?.notify(
           notificationPayload.method,
-          lspChangePayload.params
+          notificationPayload.params
         )
 
         const writeResponse = await lspClient?.request(
