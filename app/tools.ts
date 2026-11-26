@@ -321,14 +321,14 @@ export class Tools {
             defLookUpPayload.params
           )
 
-          if (!findReferenceResponse.length) {
+          if (!findReferenceResponse?.length) {
             content = "No references found."
           } else {
             for (const value of findReferenceResponse) {
               content = content.concat(`${basename(value.uri)} at ${value.range.start.line + 1}:${value.range.start.character + 1}\n`)
             }
           }
-          console.log(content)
+          // console.log(content)
 
 
           // const references: Record<string, [number, number][]> = findReferenceResponse.reduce(
