@@ -288,6 +288,18 @@ export class Tools {
             defLookUpPayload.params
           )
           content = `${basename(definitionResponse.uri)} at ${definitionResponse.range.start.line + 1}:${definitionResponse.range.start.character + 1}`
+          const closeNotificationPayload = {
+            method: "textDocument/didClose",
+            params: {
+              textDocument: {
+                uri,
+              }
+            }
+          }
+          await lspClient?.notify(
+            closeNotificationPayload.method,
+            closeNotificationPayload.params
+          )
         } else if (functionArgs.operation === "findReferences") {
           defLookUpPayload = {
             method: "textDocument/references",
@@ -367,18 +379,7 @@ export class Tools {
           // }
         }
 
-        const closeNotificationPayload = {
-          method: "textDocument/didClose",
-          params: {
-            textDocument: {
-              uri,
-            }
-          }
-        }
-        await lspClient?.notify(
-          closeNotificationPayload.method,
-          closeNotificationPayload.params
-        )
+
 
         toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content })
       }
