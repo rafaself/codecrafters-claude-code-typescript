@@ -116,7 +116,7 @@ export class Tools {
               type: "string",
               enum: ["goToDefinition", "findReferences"]
             },
-            path: {
+            filePath: {
               type: "string",
               description: "Absolute path, or a path relative to the agent's current working directory."
             },
@@ -131,7 +131,7 @@ export class Tools {
               description: "1-based character offset in UTF-16 code units (same as character count for ASCII)."
             }
           },
-          required: ["operation", "path", "line", "character"]
+          required: ["operation", "filePath", "line", "character"]
         }
       }
     },
@@ -142,9 +142,9 @@ export class Tools {
     //     description: "Notify the LSP server that a file has been opened. You must open a file before any operations within the file.",
     //     parameters: {
     //       type: "object",
-    //       required: ["path"],
+    //       required: ["filePath"],
     //       properties: {
-    //         path: {
+    //         filePath: {
     //           type: "string",
     //           description: "Absolute path, or a path relative to the agent's current working directory."
     //         }
@@ -159,9 +159,9 @@ export class Tools {
     //     description: "Notify the LSP server that a file has been closed.",
     //     parameters: {
     //       type: "object",
-    //       required: ["path"],
+    //       required: ["filePath"],
     //       properties: {
-    //         path: {
+    //         filePath: {
     //           type: "string",
     //           description: "Absolute path, or a path relative to the agent's current working directory."
     //         }
@@ -176,9 +176,9 @@ export class Tools {
     //     description: "Notify the LSP server that a file has been changed.",
     //     parameters: {
     //       type: "object",
-    //       required: ["path", "content"],
+    //       required: ["filePath", "content"],
     //       properties: {
-    //         path: {
+    //         filePath: {
     //           type: "string",
     //           description: "Absolute path, or a path relative to the agent's current working directory."
     //         },
@@ -193,18 +193,18 @@ export class Tools {
   ]
 
   static readFileSyncTool(
-    path: string,
+    filePath: string,
     encoding: BufferEncoding = "utf-8"
   ): string {
-    return readFileSync(path, encoding);
+    return readFileSync(filePath, encoding);
   }
 
   static writeFileSyncTool(
-    path: string,
+    filePath: string,
     content: string,
     encoding: BufferEncoding = "utf-8"
   ) {
-    return writeFileSync(path, content, encoding)
+    return writeFileSync(filePath, content, encoding)
   }
 
   static bashCommandTool(command: string): string {
@@ -299,8 +299,8 @@ export class Tools {
       }
 
       // else if (toolCall.function?.name === "LSPOpenFileNotification") {
-      //   const fileContent = this.readFileSyncTool(functionArgs.path);
-      //   const uri = pathToFileURL(functionArgs.path).href
+      //   const fileContent = this.readFileSyncTool(functionArgs.filePath);
+      //   const uri = pathToFileURL(functionArgs.filePath).href
       //   const didOpenPayload = {
       //     method: "textDocument/didOpen",
       //     params: {
@@ -324,7 +324,7 @@ export class Tools {
       // }
 
       // else if (toolCall.function?.name === "LSPCloseFileNotification") {
-      //   const uri = pathToFileURL(functionArgs.path).href
+      //   const uri = pathToFileURL(functionArgs.filePath).href
 
       //   if (!lspDocumentsVersions.get(uri)) content = `File **${uri}** has no version registered. Check if this file were opened before.`
 
@@ -350,7 +350,7 @@ export class Tools {
       // }
 
       // else if (toolCall.function?.name === "LSPChangeFileNotification") {
-      //   const uri = pathToFileURL(functionArgs.path).href
+      //   const uri = pathToFileURL(functionArgs.filePath).href
       //   const currentVersion = lspDocumentsVersions.get(uri)
 
       //   if (!currentVersion) content = `File **${uri}** has no version registered. Check if this file were opened before.`
@@ -376,12 +376,12 @@ export class Tools {
       // }
 
       else if (toolCall.function?.name === "LSPSearch") {
-        const uri = pathToFileURL(functionArgs.path).href
+        const uri = pathToFileURL(functionArgs.filePath).href
 
         if (!lspDocumentsVersions.get(uri)) {
           const initialVersion = 1;
           try {
-            const fileContent = this.readFileSyncTool(functionArgs.path);
+            const fileContent = this.readFileSyncTool(functionArgs.filePath);
             const didOpenPayload = {
               method: "textDocument/didOpen",
               params: {
