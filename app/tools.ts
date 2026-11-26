@@ -405,6 +405,7 @@ export class Tools {
 
 
         if (functionArgs.operation === "goToDefinition") {
+          console.log("[DEFINITION] URI: " + uri)
           defLookUpPayload = {
             method: "textDocument/definition",
             params: {
