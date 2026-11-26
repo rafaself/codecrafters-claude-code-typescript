@@ -353,7 +353,6 @@ export class Tools {
 
       else if (toolCall.function?.name === "LSPSearch") {
         const uri = pathToFileURL(functionArgs.filePath).href
-        console.error("LSP: " + JSON.stringify(functionArgs))
         var defLookUpPayload: any = {};
 
         if (!lspDocumentsVersions.get(uri)) content = `File **${uri}** has no version registered. Check if this file were opened before.`
@@ -416,7 +415,9 @@ export class Tools {
         }
       }
 
+      console.error("Payload: " + JSON.stringify(functionArgs))
       console.error(JSON.stringify({ role: "tool", tool_call_id: toolCall.id, content }))
+
       toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content })
     }
 
