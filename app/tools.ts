@@ -199,7 +199,7 @@ export class Tools {
         }
         const notificationResponse = await lspClient?.notify(
           notificationPayload.method,
-          notificationPayload.params
+          lspChangePayload.params
         )
 
         const writeResponse = await lspClient?.request(
