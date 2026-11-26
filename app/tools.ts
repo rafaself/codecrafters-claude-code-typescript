@@ -260,59 +260,52 @@ export class Tools {
         this.writeFileSyncTool(functionArgs.path, functionArgs.content);
 
         // Init LSP File Change Handler
-        const currentVersion = lspDocumentsVersions.get(uri)
-        var newVersion: number;
+        if (lspClient) {
+          const currentVersion = lspDocumentsVersions.get(uri);
 
-        if (currentVersion === undefined) {
-          newVersion = 1;
+          if (currentVersion === undefined) {
+            const initialVersion = 1;
 
-          const didOpenPayload = {
-            method: "textDocument/didOpen",
-            params: {
+            await lspClient.notify("textDocument/didOpen", {
               textDocument: {
                 uri,
                 languageId: "python",
-                version: newVersion,
+                version: initialVersion,
                 text: functionArgs.content
               }
-            }
+            });
+
+            lspDocumentsVersions.set(uri, initialVersion);
+          } else {
+            const newVersion = currentVersion + 1;
+
+            await lspClient.notify("textDocument/didChange", {
+              textDocument: {
+                uri,
+                version: newVersion
+              },
+              contentChanges: [{ text: functionArgs.content }]
+            });
+
+            lspDocumentsVersions.set(uri, newVersion);
           }
 
-          lspDocumentsVersions.set(uri, newVersion)
+          const notificationsResponse: any = await lspClient.notifications();
 
-          await lspClient?.notify(
-            didOpenPayload.method,
-            didOpenPayload.params
-          )
-        } else {
-          newVersion = currentVersion + 1;
-          lspDocumentsVersions.set(uri, newVersion)
-        }
+          for (const notification of notificationsResponse.notifications ?? []) {
+            if (notification.method !== "textDocument/publishDiagnostics") continue;
 
+            const { uri, version, diagnostics } = notification.params;
+            const currentVersion = lspDocumentsVersions.get(uri);
 
-        const changeNotificationPayload = {
-          method: "textDocument/didChange",
-          params: {
-            textDocument: { uri, version: newVersion },
-            contentChanges: [{ text: functionArgs.content }]
+            if (
+              version !== undefined &&
+              currentVersion !== undefined &&
+              version !== currentVersion
+            ) continue;
+
+            documentsDiagnostics.set(uri, diagnostics);
           }
-        }
-        await lspClient?.notify(
-          changeNotificationPayload.method,
-          changeNotificationPayload.params
-        )
-
-        const notificationsResponse: any = await lspClient?.notifications()
-
-        for (const notification of notificationsResponse.notifications ?? []) {
-          if (notification.method !== "textDocument/publishDiagnostics") continue;
-
-          const { uri, version, diagnostics } = notification.params;
-          const docNotificatedCurrentVersion = lspDocumentsVersions.get(uri)
-
-          if (version !== undefined && docNotificatedCurrentVersion !== undefined && version !== docNotificatedCurrentVersion) continue
-
-          documentsDiagnostics.set(uri, diagnostics)
         }
         // Final LSP File Change Handler
 
