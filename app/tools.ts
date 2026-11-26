@@ -238,13 +238,16 @@ export class Tools {
       else if (toolCall.function?.name === 'WriteFile') {
         const functionArgs = JSON.parse(toolCall.function.arguments);
         const uri = pathToFileURL(functionArgs.filePath).href
-        content = this.readFileSyncTool(functionArgs.filePath);
         console.error("[WriteFile] " + JSON.stringify(functionArgs))
+
+        this.writeFileSyncTool(functionArgs.filePath, functionArgs.content);
 
         // Init LSP File Change Handler
         const currentVersion = lspDocumentsVersions.get(uri)
-        if (!currentVersion) console.error(`[ERROR didChange] No current version found for ${uri} - ${lspDocumentsVersions.entries()}.`)
-        const newVersion = currentVersion! + 1;
+
+        if (!currentVersion) throw (`[ERROR didChange] No current version found for ${uri} - ${lspDocumentsVersions.entries()}.`)
+
+        const newVersion = currentVersion + 1;
         const changeNotificationPayload = {
           method: "textDocument/didChange",
           params: {
@@ -259,7 +262,6 @@ export class Tools {
         lspDocumentsVersions.set(uri, newVersion)
         // Final LSP File Change Handler
 
-        this.writeFileSyncTool(functionArgs.filePath, functionArgs.content);
 
         toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: "Content written to the file." });
       }
