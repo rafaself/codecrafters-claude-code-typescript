@@ -176,6 +176,14 @@ export class Tools {
         toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: fileContent });
       } else if (toolCall.function?.name === 'WriteFile') {
         const functionArgs = JSON.parse(toolCall.function.arguments);
+        const uri = pathToFileURL(functionArgs.file_path).href
+        const lspChangePayload = {
+          method: "textDocument/didChange",
+          params: {
+            textDocument: { uri },
+            contentChanges: [{ text: functionArgs.content }]
+          }
+        }
         this.writeFileSyncTool(functionArgs.file_path, functionArgs.content);
         toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: "Content written to the file." });
       } else if (toolCall.function?.name === 'BashCommand') {
