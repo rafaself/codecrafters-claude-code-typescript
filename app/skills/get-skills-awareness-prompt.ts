@@ -19,6 +19,7 @@ You must load skills in order to execute an specific task.
 * If a skill matches the user's request, call the Skill tool with its name and follow the instructions it returns.
 * If you are the main agent, you must load the body of any skill that declares \`context: fork\` in its frontmatter using the tool "LoadSkill" and pass it to a subagent as its prompt, rather than executing the skill yourself. You must pass exactly the body of the skill, without any other text more.
 * Skills that define \`context: fork\` in their frontmatter must be executed by a subagent rather than directly by the main agent. You must NEVER execute a skill with context fork. When context: fork call a subagent with the tool CallSubagent.
+* Skills with \`context: fork\` should pass the raw skill body to the subagent for execution.
 * Expand consecutive, valid skill invocations only at the beginning of the user prompt. Stop expanding skills upon encountering the first argument or unrecognized skill invocation. Treat the entire remaining content as \`$ARGUMENTS\` and pass it unchanged to each expanded skill. For example:
 ** \`/apple /grape 4127\`: expand \`apple\` and \`grape\`, passing \`4127\` as \`$ARGUMENTS\` to both skills.
 ** \`/apple 4127 /grape\`: expand only \`apple\`, passing \`4127 /grape\` as \`$ARGUMENTS\`.
