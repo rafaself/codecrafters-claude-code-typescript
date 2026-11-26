@@ -178,7 +178,6 @@ export class Tools {
         const functionArgs = JSON.parse(toolCall.function.arguments);
         const uri = pathToFileURL(functionArgs.file_path).href
         fileContent = this.readFileSyncTool(functionArgs.file_path);
-        this.writeFileSyncTool(functionArgs.file_path, functionArgs.content);
 
         const lspChangePayload = {
           method: "textDocument/didChange",
@@ -202,6 +201,8 @@ export class Tools {
           notificationPayload.method,
           notificationPayload.params
         )
+
+        this.writeFileSyncTool(functionArgs.file_path, functionArgs.content);
 
         const writeResponse = await lspClient?.request(
           lspChangePayload.method,
