@@ -245,26 +245,26 @@ export class Tools {
         // Init LSP File Change Handler
         const currentVersion = lspDocumentsVersions.get(uri)
 
-        if (currentVersion === undefined) {
+        if (currentVersion !== undefined) {
           // throw new Error(
           //   `[didChange] Document version not found for URI "${uri}". ` +
           //   `Tracked documents: ${JSON.stringify([...lspDocumentsVersions.entries()])}`
           // );
+          const newVersion = currentVersion! + 1;
+          const changeNotificationPayload = {
+            method: "textDocument/didChange",
+            params: {
+              textDocument: { uri, version: newVersion },
+              contentChanges: [{ text: functionArgs.content }]
+            }
+          }
+          await lspClient?.notify(
+            changeNotificationPayload.method,
+            changeNotificationPayload.params
+          )
+          lspDocumentsVersions.set(uri, newVersion)
         }
 
-        const newVersion = currentVersion! + 1;
-        const changeNotificationPayload = {
-          method: "textDocument/didChange",
-          params: {
-            textDocument: { uri, version: newVersion },
-            contentChanges: [{ text: functionArgs.content }]
-          }
-        }
-        await lspClient?.notify(
-          changeNotificationPayload.method,
-          changeNotificationPayload.params
-        )
-        lspDocumentsVersions.set(uri, newVersion)
         // Final LSP File Change Handler
 
 
