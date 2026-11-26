@@ -328,7 +328,7 @@ export class Tools {
               content = content.concat(`${basename(value.uri)} at ${value.range.start.line + 1}:${value.range.start.character + 1}\n`)
             }
           }
-          // console.log(content) maybe important
+          console.log(content)
 
 
           // const references: Record<string, [number, number][]> = findReferenceResponse.reduce(
