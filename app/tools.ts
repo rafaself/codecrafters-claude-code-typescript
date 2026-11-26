@@ -134,61 +134,61 @@ export class Tools {
         }
       }
     },
-    {
-      type: "function",
-      function: {
-        name: "LSPOpenFileNotification",
-        description: "Notify the LSP server that a file has been opened. You must open a file before any operations within the file.",
-        parameters: {
-          type: "object",
-          required: ["filePath"],
-          properties: {
-            filePath: {
-              type: "string",
-              description: "Absolute path, or a path relative to the agent's current working directory."
-            }
-          }
-        }
-      }
-    },
-    {
-      type: "function",
-      function: {
-        name: "LSPCloseFileNotification",
-        description: "Notify the LSP server that a file has been closed.",
-        parameters: {
-          type: "object",
-          required: ["filePath"],
-          properties: {
-            filePath: {
-              type: "string",
-              description: "Absolute path, or a path relative to the agent's current working directory."
-            }
-          }
-        }
-      }
-    },
-    {
-      type: "function",
-      function: {
-        name: "LSPChangeFileNotification",
-        description: "Notify the LSP server that a file has been changed.",
-        parameters: {
-          type: "object",
-          required: ["filePath", "content"],
-          properties: {
-            filePath: {
-              type: "string",
-              description: "Absolute path, or a path relative to the agent's current working directory."
-            },
-            content: {
-              type: "string",
-              description: "Content to be written to the file."
-            }
-          }
-        }
-      }
-    }
+    // {
+    //   type: "function",
+    //   function: {
+    //     name: "LSPOpenFileNotification",
+    //     description: "Notify the LSP server that a file has been opened. You must open a file before any operations within the file.",
+    //     parameters: {
+    //       type: "object",
+    //       required: ["filePath"],
+    //       properties: {
+    //         filePath: {
+    //           type: "string",
+    //           description: "Absolute path, or a path relative to the agent's current working directory."
+    //         }
+    //       }
+    //     }
+    //   }
+    // },
+    // {
+    //   type: "function",
+    //   function: {
+    //     name: "LSPCloseFileNotification",
+    //     description: "Notify the LSP server that a file has been closed.",
+    //     parameters: {
+    //       type: "object",
+    //       required: ["filePath"],
+    //       properties: {
+    //         filePath: {
+    //           type: "string",
+    //           description: "Absolute path, or a path relative to the agent's current working directory."
+    //         }
+    //       }
+    //     }
+    //   }
+    // },
+    // {
+    //   type: "function",
+    //   function: {
+    //     name: "LSPChangeFileNotification",
+    //     description: "Notify the LSP server that a file has been changed.",
+    //     parameters: {
+    //       type: "object",
+    //       required: ["filePath", "content"],
+    //       properties: {
+    //         filePath: {
+    //           type: "string",
+    //           description: "Absolute path, or a path relative to the agent's current working directory."
+    //         },
+    //         content: {
+    //           type: "string",
+    //           description: "Content to be written to the file."
+    //         }
+    //       }
+    //     }
+    //   }
+    // }
   ]
 
   static readFileSyncTool(
@@ -241,6 +241,23 @@ export class Tools {
         content = this.readFileSyncTool(functionArgs.file_path);
         console.error("WriteFile: " + JSON.stringify(functionArgs))
 
+        const currentVersion = lspDocumentsVersions.get(uri)
+        const newVersion = currentVersion! + 1;
+        const closeNotificationPayload = {
+          method: "textDocument/didChange",
+          params: {
+            textDocument: { uri, version: newVersion },
+            contentChanges: [{ text: functionArgs.content }]
+          }
+        }
+
+        await lspClient?.notify(
+          closeNotificationPayload.method,
+          closeNotificationPayload.params
+        )
+
+        lspDocumentsVersions.set(uri, newVersion)
+
         this.writeFileSyncTool(functionArgs.file_path, functionArgs.content);
 
         toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: "Content written to the file." });
@@ -274,90 +291,113 @@ export class Tools {
         toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: "Skill ran in a separate context and returned:" + String(subagentMessage) });
       }
 
-      else if (toolCall.function?.name === "LSPOpenFileNotification") {
-        const fileContent = this.readFileSyncTool(functionArgs.filePath);
-        const uri = pathToFileURL(functionArgs.filePath).href
-        const didOpenPayload = {
-          method: "textDocument/didOpen",
-          params: {
-            textDocument: {
-              uri,
-              languageId: "python",
-              version: 1,
-              text: fileContent
-            }
-          }
-        }
+      // else if (toolCall.function?.name === "LSPOpenFileNotification") {
+      //   const fileContent = this.readFileSyncTool(functionArgs.filePath);
+      //   const uri = pathToFileURL(functionArgs.filePath).href
+      //   const didOpenPayload = {
+      //     method: "textDocument/didOpen",
+      //     params: {
+      //       textDocument: {
+      //         uri,
+      //         languageId: "python",
+      //         version: 1,
+      //         text: fileContent
+      //       }
+      //     }
+      //   }
 
-        lspDocumentsVersions.set(uri, 1)
+      //   lspDocumentsVersions.set(uri, 1)
 
-        const notificationResponse = await lspClient?.notify(
-          didOpenPayload.method,
-          didOpenPayload.params
-        )
+      //   const notificationResponse = await lspClient?.notify(
+      //     didOpenPayload.method,
+      //     didOpenPayload.params
+      //   )
 
-        content = String(notificationResponse)
-      }
+      //   content = String(notificationResponse)
+      // }
 
-      else if (toolCall.function?.name === "LSPCloseFileNotification") {
-        const uri = pathToFileURL(functionArgs.filePath).href
+      // else if (toolCall.function?.name === "LSPCloseFileNotification") {
+      //   const uri = pathToFileURL(functionArgs.filePath).href
 
-        if (!lspDocumentsVersions.get(uri)) content = `File **${uri}** has no version registered. Check if this file were opened before.`
+      //   if (!lspDocumentsVersions.get(uri)) content = `File **${uri}** has no version registered. Check if this file were opened before.`
 
-        else {
-          const closeNotificationPayload = {
-            method: "textDocument/didClose",
-            params: {
-              textDocument: {
-                uri,
-              }
-            }
-          }
+      //   else {
+      //     const closeNotificationPayload = {
+      //       method: "textDocument/didClose",
+      //       params: {
+      //         textDocument: {
+      //           uri,
+      //         }
+      //       }
+      //     }
 
-          const closeFileNotificationResponse = await lspClient?.notify(
-            closeNotificationPayload.method,
-            closeNotificationPayload.params
-          )
+      //     const closeFileNotificationResponse = await lspClient?.notify(
+      //       closeNotificationPayload.method,
+      //       closeNotificationPayload.params
+      //     )
 
-          lspDocumentsVersions.delete(uri)
+      //     lspDocumentsVersions.delete(uri)
 
-          content = String(closeFileNotificationResponse)
-        }
-      }
+      //     content = String(closeFileNotificationResponse)
+      //   }
+      // }
 
-      else if (toolCall.function?.name === "LSPChangeFileNotification") {
-        const uri = pathToFileURL(functionArgs.filePath).href
-        const currentVersion = lspDocumentsVersions.get(uri)
+      // else if (toolCall.function?.name === "LSPChangeFileNotification") {
+      //   const uri = pathToFileURL(functionArgs.filePath).href
+      //   const currentVersion = lspDocumentsVersions.get(uri)
 
-        if (!currentVersion) content = `File **${uri}** has no version registered. Check if this file were opened before.`
-        else {
-          const newVersion = currentVersion + 1;
-          const closeNotificationPayload = {
-            method: "textDocument/didChange",
-            params: {
-              textDocument: { uri, version: newVersion },
-              contentChanges: [{ text: functionArgs.content }]
-            }
-          }
+      //   if (!currentVersion) content = `File **${uri}** has no version registered. Check if this file were opened before.`
+      //   else {
+      //     const newVersion = currentVersion + 1;
+      //     const closeNotificationPayload = {
+      //       method: "textDocument/didChange",
+      //       params: {
+      //         textDocument: { uri, version: newVersion },
+      //         contentChanges: [{ text: functionArgs.content }]
+      //       }
+      //     }
 
-          const closeFileNotificationResponse = await lspClient?.notify(
-            closeNotificationPayload.method,
-            closeNotificationPayload.params
-          )
+      //     const closeFileNotificationResponse = await lspClient?.notify(
+      //       closeNotificationPayload.method,
+      //       closeNotificationPayload.params
+      //     )
 
-          lspDocumentsVersions.set(uri, newVersion)
+      //     lspDocumentsVersions.set(uri, newVersion)
 
-          content = String(closeFileNotificationResponse)
-        }
-      }
+      //     content = String(closeFileNotificationResponse)
+      //   }
+      // }
 
       else if (toolCall.function?.name === "LSPSearch") {
         const uri = pathToFileURL(functionArgs.filePath).href
         var defLookUpPayload: any = {};
 
-        if (!lspDocumentsVersions.get(uri)) content = `File **${uri}** has no version registered. Check if this file were opened before.`
+        if (!lspDocumentsVersions.get(uri)) {
+          const initialVersion = 1;
+          const fileContent = this.readFileSyncTool(functionArgs.filePath);
 
-        else if (functionArgs.operation === "goToDefinition") {
+          const didOpenPayload = {
+            method: "textDocument/didOpen",
+            params: {
+              textDocument: {
+                uri,
+                languageId: "python",
+                version: initialVersion,
+                text: fileContent
+              }
+            }
+          }
+
+          lspDocumentsVersions.set(uri, initialVersion)
+
+          lspClient?.notify(
+            didOpenPayload.method,
+            didOpenPayload.params
+          )
+        }
+
+
+        if (functionArgs.operation === "goToDefinition") {
           defLookUpPayload = {
             method: "textDocument/definition",
             params: {
