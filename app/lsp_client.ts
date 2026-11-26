@@ -26,8 +26,9 @@ export class LSPClient {
   }
 
   async call(action: string, payload: unknown): Promise<unknown> {
-    console.log(action)
-    console.log(JSON.stringify(payload))
+    console.log("[ACTION] " + action)
+    console.log("[PAYLOAD]" + JSON.stringify(payload))
+
     const response = await fetch(`${this.url}/${action}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },

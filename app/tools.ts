@@ -284,7 +284,6 @@ export class Tools {
 
       else if (toolCall.function?.name === 'CallSubagent') {
         const prompt = functionArgs.prompt;
-        console.error("[LOG] Calling subagent...")
         console.log("Subagent prompt: " + prompt);
         const subagentMessage = await agentLoop(
           client,
@@ -372,10 +371,6 @@ export class Tools {
       // }
 
       else if (toolCall.function?.name === "LSPSearch") {
-        console.error("[NEW LOGS]")
-        console.error(functionArgs.filePath)
-        console.error(functionArgs)
-
         const uri = pathToFileURL(functionArgs.filePath).href
         console.error(uri)
         var defLookUpPayload: any = {};
@@ -383,7 +378,6 @@ export class Tools {
         if (!lspDocumentsVersions.get(uri)) {
           const initialVersion = 1;
           try {
-            console.error(functionArgs.filePath)
             const fileContent = this.readFileSyncTool(functionArgs.filePath);
             const didOpenPayload = {
               method: "textDocument/didOpen",
@@ -397,16 +391,14 @@ export class Tools {
               }
             }
 
-            console.error(didOpenPayload)
-
             lspDocumentsVersions.set(uri, initialVersion)
 
             await lspClient?.notify(
               didOpenPayload.method,
               didOpenPayload.params
             )
-          } catch (e) {
-            console.error("[ERROR HERE!!]", e)
+          } catch (e: any) {
+            console.error("[ERROR HERE!]", JSON.stringify(e.error))
           }
         }
 

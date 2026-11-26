@@ -24,7 +24,7 @@ export async function agentLoop(client: OpenAI, model: string, prompt: string) {
     const skillsBasePrompt = getSkillAwarenessPrompt();
     if (skillsBasePrompt) systemPrompt = systemPrompt.concat(skillsBasePrompt);
 
-    console.error("[LOG INIT] systemPrompt: " + systemPrompt + "\n[LOG END]")
+    // console.error("[LOG INIT] systemPrompt: " + systemPrompt + "\n[LOG END]")
 
     messages.push({ role: "system", content: systemPrompt });
   }
@@ -42,7 +42,7 @@ export async function agentLoop(client: OpenAI, model: string, prompt: string) {
 
       var choices = response.choices
       messages.push(...choices.map(choice => choice.message))
-      console.error("[MODEL CALL ", depth, "]")
+      console.error("[MODEL CALL " + depth + "]")
       const toolCallsMessages = await Tools.handleToolCalls(choices)
       if (toolCallsMessages.length) {
         messages.push(...toolCallsMessages)
