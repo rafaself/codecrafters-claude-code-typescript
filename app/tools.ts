@@ -227,6 +227,8 @@ export class Tools {
     const toolCallsMessages: ChatCompletionToolMessageParam[] = []
 
     for (const toolCall of toolCalls) {
+      console.error("Payload: " + JSON.stringify(toolCall.function))
+
       const functionArgs = JSON.parse(toolCall.function.arguments);
       content = "";
 
@@ -456,7 +458,6 @@ export class Tools {
         toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content })
       }
 
-      console.error("Payload: " + JSON.stringify(toolCall.function))
       console.error(JSON.stringify({ role: "tool", tool_call_id: toolCall.id, content }))
     }
 
