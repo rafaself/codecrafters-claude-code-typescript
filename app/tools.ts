@@ -381,31 +381,37 @@ export class Tools {
 
         if (!lspDocumentsVersions.get(uri)) {
           const initialVersion = 1;
-          const fileContent = this.readFileSyncTool(functionArgs.filePath);
-
-          const didOpenPayload = {
-            method: "textDocument/didOpen",
-            params: {
-              textDocument: {
-                uri,
-                languageId: "python",
-                version: initialVersion,
-                text: fileContent
+          try {
+            console.error(functionArgs.filePath)
+            const fileContent = this.readFileSyncTool(functionArgs.filePath);
+            const didOpenPayload = {
+              method: "textDocument/didOpen",
+              params: {
+                textDocument: {
+                  uri,
+                  languageId: "python",
+                  version: initialVersion,
+                  text: fileContent
+                }
               }
             }
+
+            console.error(didOpenPayload)
+
+            lspDocumentsVersions.set(uri, initialVersion)
+
+            await lspClient?.notify(
+              didOpenPayload.method,
+              didOpenPayload
+            )
+          } catch (e) {
+            console.error("[ERROR HERE!!]", e)
           }
-
-          lspDocumentsVersions.set(uri, initialVersion)
-
-          await lspClient?.notify(
-            didOpenPayload.method,
-            didOpenPayload
-          )
         }
 
 
         if (functionArgs.operation === "goToDefinition") {
-          console.log("[DEFINITION] URI: " + uri)
+          console.error("[DEFINITION] URI: " + uri)
           defLookUpPayload = {
             method: "textDocument/definition",
             params: {
