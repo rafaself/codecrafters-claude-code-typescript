@@ -458,8 +458,6 @@ export class Tools {
 
       console.error("Payload: " + JSON.stringify(toolCall.function))
       console.error(JSON.stringify({ role: "tool", tool_call_id: toolCall.id, content }))
-
-      toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content })
     }
 
     console.error(toolCallsMessages)
