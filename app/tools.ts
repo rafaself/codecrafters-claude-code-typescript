@@ -18,9 +18,9 @@ export class Tools {
         description: "Read and return the content of a file.",
         parameters: {
           type: "object",
-          required: ["file_path"],
+          required: ["filePath"],
           properties: {
-            file_path: {
+            filePath: {
               type: "string",
               description: "The path of the file to read."
             }
@@ -35,9 +35,9 @@ export class Tools {
         description: "Write content to a file.",
         parameters: {
           type: "object",
-          required: ["file_path", "content"],
+          required: ["filePath", "content"],
           properties: {
-            file_path: {
+            filePath: {
               type: "string",
               description: "The path of the file to write to."
             },
@@ -231,14 +231,14 @@ export class Tools {
       content = "";
 
       if (toolCall.function?.name === 'ReadFile') {
-        content = this.readFileSyncTool(functionArgs.file_path);
+        content = this.readFileSyncTool(functionArgs.filePath);
         toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: content });
       }
 
       else if (toolCall.function?.name === 'WriteFile') {
         const functionArgs = JSON.parse(toolCall.function.arguments);
-        const uri = pathToFileURL(functionArgs.file_path).href
-        content = this.readFileSyncTool(functionArgs.file_path);
+        const uri = pathToFileURL(functionArgs.filePath).href
+        content = this.readFileSyncTool(functionArgs.filePath);
         console.error("WriteFile: " + JSON.stringify(functionArgs))
 
         // Init LSP File Change Handler
@@ -258,7 +258,7 @@ export class Tools {
         lspDocumentsVersions.set(uri, newVersion)
         // Final LSP File Change Handler
 
-        this.writeFileSyncTool(functionArgs.file_path, functionArgs.content);
+        this.writeFileSyncTool(functionArgs.filePath, functionArgs.content);
 
         toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: "Content written to the file." });
       }
