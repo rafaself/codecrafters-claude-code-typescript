@@ -19,9 +19,9 @@ export class Tools {
         description: "Read and return the content of a file.",
         parameters: {
           type: "object",
-          required: ["filePath"],
+          required: ["path"],
           properties: {
-            filePath: {
+            path: {
               type: "string",
               description: "The path of the file to read."
             }
@@ -36,9 +36,9 @@ export class Tools {
         description: "Write content to a file.",
         parameters: {
           type: "object",
-          required: ["filePath", "content"],
+          required: ["path", "content"],
           properties: {
-            filePath: {
+            path: {
               type: "string",
               description: "The path of the file to write to."
             },
@@ -116,7 +116,7 @@ export class Tools {
               type: "string",
               enum: ["goToDefinition", "findReferences"]
             },
-            filePath: {
+            path: {
               type: "string",
               description: "Absolute path, or a path relative to the agent's current working directory."
             },
@@ -131,7 +131,7 @@ export class Tools {
               description: "1-based character offset in UTF-16 code units (same as character count for ASCII)."
             }
           },
-          required: ["operation", "filePath", "line", "character"]
+          required: ["operation", "path", "line", "character"]
         }
       }
     },
@@ -142,9 +142,9 @@ export class Tools {
     //     description: "Notify the LSP server that a file has been opened. You must open a file before any operations within the file.",
     //     parameters: {
     //       type: "object",
-    //       required: ["filePath"],
+    //       required: ["path"],
     //       properties: {
-    //         filePath: {
+    //         path: {
     //           type: "string",
     //           description: "Absolute path, or a path relative to the agent's current working directory."
     //         }
@@ -159,9 +159,9 @@ export class Tools {
     //     description: "Notify the LSP server that a file has been closed.",
     //     parameters: {
     //       type: "object",
-    //       required: ["filePath"],
+    //       required: ["path"],
     //       properties: {
-    //         filePath: {
+    //         path: {
     //           type: "string",
     //           description: "Absolute path, or a path relative to the agent's current working directory."
     //         }
@@ -176,9 +176,9 @@ export class Tools {
     //     description: "Notify the LSP server that a file has been changed.",
     //     parameters: {
     //       type: "object",
-    //       required: ["filePath", "content"],
+    //       required: ["path", "content"],
     //       properties: {
-    //         filePath: {
+    //         path: {
     //           type: "string",
     //           description: "Absolute path, or a path relative to the agent's current working directory."
     //         },
@@ -193,18 +193,18 @@ export class Tools {
   ]
 
   static readFileSyncTool(
-    filePath: string,
+    path: string,
     encoding: BufferEncoding = "utf-8"
   ): string {
-    return readFileSync(filePath, encoding);
+    return readFileSync(path, encoding);
   }
 
   static writeFileSyncTool(
-    filePath: string,
+    path: string,
     content: string,
     encoding: BufferEncoding = "utf-8"
   ) {
-    return writeFileSync(filePath, content, encoding)
+    return writeFileSync(path, content, encoding)
   }
 
   static bashCommandTool(command: string): string {
@@ -231,16 +231,16 @@ export class Tools {
       content = "";
 
       if (toolCall.function?.name === 'ReadFile') {
-        content = this.readFileSyncTool(functionArgs.filePath);
+        content = this.readFileSyncTool(functionArgs.path);
         toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: content });
       }
 
       else if (toolCall.function?.name === 'WriteFile') {
         const functionArgs = JSON.parse(toolCall.function.arguments);
-        const uri = pathToFileURL(functionArgs.filePath).href
+        const uri = pathToFileURL(functionArgs.path).href
         console.error("[WriteFile] " + JSON.stringify(functionArgs))
 
-        this.writeFileSyncTool(functionArgs.filePath, functionArgs.content);
+        this.writeFileSyncTool(functionArgs.path, functionArgs.content);
 
         // Init LSP File Change Handler
         const currentVersion = lspDocumentsVersions.get(uri)
@@ -299,8 +299,8 @@ export class Tools {
       }
 
       // else if (toolCall.function?.name === "LSPOpenFileNotification") {
-      //   const fileContent = this.readFileSyncTool(functionArgs.filePath);
-      //   const uri = pathToFileURL(functionArgs.filePath).href
+      //   const fileContent = this.readFileSyncTool(functionArgs.path);
+      //   const uri = pathToFileURL(functionArgs.path).href
       //   const didOpenPayload = {
       //     method: "textDocument/didOpen",
       //     params: {
@@ -324,7 +324,7 @@ export class Tools {
       // }
 
       // else if (toolCall.function?.name === "LSPCloseFileNotification") {
-      //   const uri = pathToFileURL(functionArgs.filePath).href
+      //   const uri = pathToFileURL(functionArgs.path).href
 
       //   if (!lspDocumentsVersions.get(uri)) content = `File **${uri}** has no version registered. Check if this file were opened before.`
 
@@ -350,7 +350,7 @@ export class Tools {
       // }
 
       // else if (toolCall.function?.name === "LSPChangeFileNotification") {
-      //   const uri = pathToFileURL(functionArgs.filePath).href
+      //   const uri = pathToFileURL(functionArgs.path).href
       //   const currentVersion = lspDocumentsVersions.get(uri)
 
       //   if (!currentVersion) content = `File **${uri}** has no version registered. Check if this file were opened before.`
@@ -376,12 +376,12 @@ export class Tools {
       // }
 
       else if (toolCall.function?.name === "LSPSearch") {
-        const uri = pathToFileURL(functionArgs.filePath).href
+        const uri = pathToFileURL(functionArgs.path).href
 
         if (!lspDocumentsVersions.get(uri)) {
           const initialVersion = 1;
           try {
-            const fileContent = this.readFileSyncTool(functionArgs.filePath);
+            const fileContent = this.readFileSyncTool(functionArgs.path);
             const didOpenPayload = {
               method: "textDocument/didOpen",
               params: {
