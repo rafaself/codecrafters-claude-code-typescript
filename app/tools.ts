@@ -453,6 +453,7 @@ export class Tools {
             }
           }
         }
+        toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content })
       }
 
       console.error("Payload: " + JSON.stringify(toolCall.function))
