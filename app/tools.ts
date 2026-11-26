@@ -372,7 +372,6 @@ export class Tools {
 
       else if (toolCall.function?.name === "LSPSearch") {
         const uri = pathToFileURL(functionArgs.filePath).href
-        console.error(uri)
         var defLookUpPayload: any = {};
 
         if (!lspDocumentsVersions.get(uri)) {
@@ -398,7 +397,7 @@ export class Tools {
               didOpenPayload.params
             )
           } catch (e: any) {
-            console.error("[ERROR HERE!]", JSON.stringify(e.error))
+            console.error("[ERROR HERE!]", JSON.stringify(e))
           }
         }
 
