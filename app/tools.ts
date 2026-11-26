@@ -284,6 +284,13 @@ export class Tools {
           const notificationsResponse: any = await lspClient?.notifications()
           const notification = notificationsResponse.notifications[0]
           if (notification.method === "textDocument/publishDiagnostics" && notification.params.uri === uri && notification.params.version === newVersion) {
+            const diagnostics: Diagnostic = notification.diagnostics
+
+            diagnostics.range.start.line = diagnostics.range.start.line + 1;
+            diagnostics.range.start.character = diagnostics.range.start.character + 1;
+            diagnostics.range.end.line = diagnostics.range.end.line + 1;
+            diagnostics.range.end.character = diagnostics.range.end.character + 1;
+
             documentsDiagnostics.set(uri, notification.diagnostics)
           }
         }
