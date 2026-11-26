@@ -320,7 +320,7 @@ export class Tools {
         toolCallsMessages.push({
           role: "tool",
           tool_call_id: toolCall.id,
-          content: `Content written to the file. Latest diagnostics: ${JSON.stringify(documentsDiagnostics.get(uri) ?? [])}.`
+          content: `Content written to the file.`
         });
       }
 
@@ -515,7 +515,7 @@ export class Tools {
             }
           }
         }
-        toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content })
+        toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: `${content}. Latest diagnostics: ${JSON.stringify([...documentsDiagnostics.entries()])}.` })
       }
 
       // console.error(JSON.stringify({ role: "tool", tool_call_id: toolCall.id, content }))
