@@ -179,13 +179,6 @@ export class Tools {
         const uri = pathToFileURL(functionArgs.file_path).href
         fileContent = this.readFileSyncTool(functionArgs.file_path);
 
-        const lspChangePayload = {
-          method: "textDocument/didChange",
-          params: {
-            textDocument: { uri, version: 2 },
-            contentChanges: [{ text: functionArgs.content }]
-          }
-        }
         const notificationPayload = {
           method: "textDocument/didOpen",
           params: {
@@ -203,8 +196,14 @@ export class Tools {
         )
 
         this.writeFileSyncTool(functionArgs.file_path, functionArgs.content);
-
-        const writeResponse = await lspClient?.request(
+        const lspChangePayload = {
+          method: "textDocument/didChange",
+          params: {
+            textDocument: { uri, version: 2 },
+            contentChanges: [{ text: functionArgs.content }]
+          }
+        }
+        const writeResponse = await lspClient?.notify(
           lspChangePayload.method,
           lspChangePayload.params
         )
@@ -221,6 +220,7 @@ export class Tools {
           closeNotificationPayload.method,
           closeNotificationPayload.params
         )
+
         toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: "Content written to the file." });
       } else if (toolCall.function?.name === 'BashCommand') {
         const functionArgs = JSON.parse(toolCall.function.arguments);
