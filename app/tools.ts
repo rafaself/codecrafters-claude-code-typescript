@@ -7,6 +7,7 @@ import { agentLoop, lspClient } from "./agent-loop";
 import { client, model } from "./config";
 import { pathToFileURL } from "node:url";
 import { basename } from "node:path";
+import { string, type properties } from "zod";
 
 export class Tools {
   static AVAILABLE_TOOLS: OpenAI.Chat.Completions.ChatCompletionTool[] = [
@@ -105,7 +106,7 @@ export class Tools {
     {
       type: "function",
       function: {
-        name: "LSP",
+        name: "LSPSearch",
         description: "Returns the file, line, and character where a symbol is defined.",
         parameters: {
           type: "object",
@@ -130,6 +131,61 @@ export class Tools {
             }
           },
           required: ["operation", "filePath", "line", "character"]
+        }
+      }
+    },
+    {
+      type: "function",
+      function: {
+        name: "LSPOpenFileNotification",
+        description: "Notify the LSP server that a file has been opened.",
+        parameters: {
+          type: "object",
+          required: ["filePath"],
+          properties: {
+            filePath: {
+              type: "string",
+              description: "Absolute path, or a path relative to the agent's current working directory."
+            }
+          }
+        }
+      }
+    },
+    {
+      type: "function",
+      function: {
+        name: "LSPCloseFileNotification",
+        description: "Notify the LSP server that a file has been closed.",
+        parameters: {
+          type: "object",
+          required: ["filePath"],
+          properties: {
+            filePath: {
+              type: "string",
+              description: "Absolute path, or a path relative to the agent's current working directory."
+            }
+          }
+        }
+      }
+    },
+    {
+      type: "function",
+      function: {
+        name: "LSPChangeFileNotification",
+        description: "Notify the LSP server that a file has been changed.",
+        parameters: {
+          type: "object",
+          required: ["filePath", "content"],
+          properties: {
+            filePath: {
+              type: "string",
+              description: "Absolute path, or a path relative to the agent's current working directory."
+            },
+            content: {
+              type: "string",
+              description: "Content to be written to the file."
+            }
+          }
         }
       }
     }
@@ -166,64 +222,31 @@ export class Tools {
 
     if (!toolCalls.length) return []
 
-    var fileContent: string = "";
+    var content: string = "";
+    const lspDocumentsVersions = new Map<string, number>();
     const toolCallsMessages: ChatCompletionToolMessageParam[] = []
 
     for (const toolCall of toolCalls) {
+      const functionArgs = JSON.parse(toolCall.function.arguments);
+      content = "";
+
       if (toolCall.function?.name === 'ReadFile') {
-        const functionArgs = JSON.parse(toolCall.function.arguments);
-        fileContent = this.readFileSyncTool(functionArgs.file_path);
-        toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: fileContent });
-      } else if (toolCall.function?.name === 'WriteFile') {
+        content = this.readFileSyncTool(functionArgs.file_path);
+        toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: content });
+      }
+
+      else if (toolCall.function?.name === 'WriteFile') {
         const functionArgs = JSON.parse(toolCall.function.arguments);
         const uri = pathToFileURL(functionArgs.file_path).href
-        fileContent = this.readFileSyncTool(functionArgs.file_path);
+        content = this.readFileSyncTool(functionArgs.file_path);
         console.error("WriteFile: " + JSON.stringify(functionArgs))
-        const notificationPayload = {
-          method: "textDocument/didOpen",
-          params: {
-            textDocument: {
-              uri,
-              languageId: "python",
-              version: 1,
-              text: fileContent
-            }
-          }
-        }
-        const notificationResponse = await lspClient?.notify(
-          notificationPayload.method,
-          notificationPayload.params
-        )
 
         this.writeFileSyncTool(functionArgs.file_path, functionArgs.content);
-        const lspChangePayload = {
-          method: "textDocument/didChange",
-          params: {
-            textDocument: { uri, version: 2 },
-            contentChanges: [{ text: functionArgs.content }]
-          }
-        }
-        const writeResponse = await lspClient?.notify(
-          lspChangePayload.method,
-          lspChangePayload.params
-        )
-
-        const closeNotificationPayload = {
-          method: "textDocument/didClose",
-          params: {
-            textDocument: {
-              uri,
-            }
-          }
-        }
-        await lspClient?.notify(
-          closeNotificationPayload.method,
-          closeNotificationPayload.params
-        )
 
         toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: "Content written to the file." });
-      } else if (toolCall.function?.name === 'BashCommand') {
-        const functionArgs = JSON.parse(toolCall.function.arguments);
+      }
+
+      else if (toolCall.function?.name === 'BashCommand') {
         var result: string;
         try {
           result = this.bashCommandTool(functionArgs.command)
@@ -231,15 +254,15 @@ export class Tools {
           result = `Error when trying to execute the command: ${err}`
         }
         toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: result });
-      } else if (toolCall.function?.name === 'LoadSkill') {
+      }
+
+      else if (toolCall.function?.name === 'LoadSkill') {
         const functionArgs = JSON.parse(toolCall.function.arguments);
-        // if (functionArgs.args) {
-        //   console.log(functionArgs)
-        // }
         const skillBodyFormatted = getSkillBodyFormatted(functionArgs.name, functionArgs.args?.split(" "));
         toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: skillBodyFormatted ?? "" })
-      } else if (toolCall.function?.name === 'CallSubagent') {
-        const functionArgs = JSON.parse(toolCall.function.arguments);
+      }
+
+      else if (toolCall.function?.name === 'CallSubagent') {
         const prompt = functionArgs.prompt;
         console.error("[LOG] Calling subagent...")
         console.log("Subagent prompt: " + prompt);
@@ -249,31 +272,84 @@ export class Tools {
           "You are a subagent, so you must run skills with context fork and not call a subagent again. The prompt given to you is: " + prompt
         );
         toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: "Skill ran in a separate context and returned:" + String(subagentMessage) });
-      } else if (toolCall.function?.name === "LSP") {
-        const functionArgs = JSON.parse(toolCall.function.arguments);
+      }
+
+      else if (toolCall.function?.name === "LSPOpenFileNotification") {
         const uri = pathToFileURL(functionArgs.filePath).href
-
-        console.error("LSP: " + JSON.stringify(functionArgs))
-
-        fileContent = this.readFileSyncTool(functionArgs.filePath);
-        const notificationPayload = {
+        const didOpenPayload = {
           method: "textDocument/didOpen",
           params: {
             textDocument: {
               uri,
               languageId: "python",
               version: 1,
-              text: fileContent
+              text: content
             }
           }
         }
+
+        lspDocumentsVersions.set(uri, 1)
+
         const notificationResponse = await lspClient?.notify(
-          notificationPayload.method,
-          notificationPayload.params
+          didOpenPayload.method,
+          didOpenPayload.params
         )
 
+        content = String(notificationResponse)
+      }
+
+      else if (toolCall.function?.name === "LSPCloseFileNotification") {
+        const uri = pathToFileURL(functionArgs.filePath).href
+        const closeNotificationPayload = {
+          method: "textDocument/didClose",
+          params: {
+            textDocument: {
+              uri,
+            }
+          }
+        }
+
+        const closeFileNotificationResponse = await lspClient?.notify(
+          closeNotificationPayload.method,
+          closeNotificationPayload.params
+        )
+
+        lspDocumentsVersions.delete(uri)
+
+        content = String(closeFileNotificationResponse)
+      }
+
+      else if (toolCall.function?.name === "LSPChangeFileNotification") {
+        const uri = pathToFileURL(functionArgs.filePath).href
+        const currentVersion = lspDocumentsVersions.get(uri)
+
+        if (!currentVersion) content = `File **${uri}** has no version registered. Check if this file were opened before.`
+        else {
+          const newVersion = currentVersion + 1;
+          const closeNotificationPayload = {
+            method: "textDocument/didChange",
+            params: {
+              textDocument: { uri, version: newVersion },
+              contentChanges: [{ text: functionArgs.content }]
+            }
+          }
+
+          const closeFileNotificationResponse = await lspClient?.notify(
+            closeNotificationPayload.method,
+            closeNotificationPayload.params
+          )
+
+          lspDocumentsVersions.set(uri, newVersion)
+
+          content = String(closeFileNotificationResponse)
+        }
+      }
+
+      else if (toolCall.function?.name === "LSPSearch") {
+        const uri = pathToFileURL(functionArgs.filePath).href
+        console.error("LSP: " + JSON.stringify(functionArgs))
+        content = this.readFileSyncTool(functionArgs.filePath);
         var defLookUpPayload: any = {};
-        var content = ""
 
         if (functionArgs.operation === "goToDefinition") {
           defLookUpPayload = {
@@ -288,18 +364,6 @@ export class Tools {
             defLookUpPayload.params
           )
           content = `${basename(definitionResponse.uri)} at ${definitionResponse.range.start.line + 1}:${definitionResponse.range.start.character + 1}`
-          const closeNotificationPayload = {
-            method: "textDocument/didClose",
-            params: {
-              textDocument: {
-                uri,
-              }
-            }
-          }
-          await lspClient?.notify(
-            closeNotificationPayload.method,
-            closeNotificationPayload.params
-          )
         } else if (functionArgs.operation === "findReferences") {
           defLookUpPayload = {
             method: "textDocument/references",
@@ -329,7 +393,7 @@ export class Tools {
             ]
           */
           const findReferenceResponse: any = await lspClient?.request(
-            "textDocument/didClose",
+            defLookUpPayload.method,
             defLookUpPayload.params
           )
 
@@ -340,49 +404,10 @@ export class Tools {
               content = content.concat(`${basename(value.uri)} at ${value.range.start.line + 1}:${value.range.start.character + 1}\n`)
             }
           }
-          // console.log(content)
-
-
-          // const references: Record<string, [number, number][]> = findReferenceResponse.reduce(
-          //   (acc: any, next: any) => {
-          //     var path = basename(next.uri)
-          //     acc[path] ??= [];
-
-          //     acc[path].push([
-          //       next.range.start.line + 1,
-          //       next.range.start.character + 1,
-          //     ]);
-
-          //     return acc;
-          //   },
-          //   {} as Record<string, [number, number][]>,
-          // );
-
-          // console.error(JSON.stringify(references))         // const references: Record<string, [number, number][]> = findReferenceResponse.reduce(
-          //   (acc: any, next: any) => {
-          //     var path = basename(next.uri)
-          //     acc[path] ??= [];
-
-          //     acc[path].push([
-          //       next.range.start.line + 1,
-          //       next.range.start.character + 1,
-          //     ]);
-
-          //     return acc;
-          //   },
-          //   {} as Record<string, [number, number][]>,
-          // );
-
-          // for (const [key, value] of Object.entries(references)) {
-          //   content.concat(`\n${key}:\n${value.map(el => `Line ${el[0]}:${el[1]}`).join("\n\t")}`)
-          //   console.error(content)
-          // }
         }
-
-
-
-        toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content })
       }
+
+      toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content })
     }
 
     return toolCallsMessages
