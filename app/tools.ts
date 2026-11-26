@@ -371,11 +371,12 @@ export class Tools {
       // }
 
       else if (toolCall.function?.name === "LSPSearch") {
+        console.log("[NEW LOGS]")
         console.log(functionArgs.filePath)
         console.log(functionArgs)
-        console.log(uri)
 
         const uri = pathToFileURL(functionArgs.filePath).href
+        console.log(uri)
         var defLookUpPayload: any = {};
 
         if (!lspDocumentsVersions.get(uri)) {
