@@ -245,6 +245,7 @@ export class Tools {
 
         // Init LSP File Change Handler
         const currentVersion = lspDocumentsVersions.get(uri)
+        if (!currentVersion) console.error(`[ERROR didChange] No current version found for ${uri}.`)
         const newVersion = currentVersion! + 1;
         const changeNotificationPayload = {
           method: "textDocument/didChange",
