@@ -25,7 +25,7 @@ interface Diagnostic {
 }
 
 const lspDocumentsVersions = new Map<string, number>();
-const documentsDiagnostics = new Map<string, Diagnostic>();
+const documentsDiagnostics = new Map<string, Diagnostic[]>();
 
 export class Tools {
   static AVAILABLE_TOOLS: OpenAI.Chat.Completions.ChatCompletionTool[] = [
@@ -282,21 +282,19 @@ export class Tools {
           lspDocumentsVersions.set(uri, newVersion)
 
           const notificationsResponse: any = await lspClient?.notifications()
-          const notification = notificationsResponse.notifications[0]
-          if (notification.method === "textDocument/publishDiagnostics" && notification.params.uri === uri && notification.params.version === newVersion) {
-            const diagnostics: Diagnostic = notification.diagnostics
 
-            diagnostics.range.start.line = diagnostics.range.start.line + 1;
-            diagnostics.range.start.character = diagnostics.range.start.character + 1;
-            diagnostics.range.end.line = diagnostics.range.end.line + 1;
-            diagnostics.range.end.character = diagnostics.range.end.character + 1;
+          for (const notification of notificationsResponse ?? []) {
+            if (notification.method !== "textDocument/publishDiagnostics") continue;
 
-            documentsDiagnostics.set(uri, notification.diagnostics)
+            const { uri, version, diagnostics } = notification.params;
+            const docNotificatedCurrentVersion = lspDocumentsVersions.get(uri)
+
+            if (version !== undefined && currentVersion !== undefined && version !== currentVersion) continue
+
+            documentsDiagnostics.set(uri, diagnostics)
           }
         }
-
         // Final LSP File Change Handler
-
 
         toolCallsMessages.push({ role: "tool", tool_call_id: toolCall.id, content: `Content written to the file. Latest diagnostics: ${documentsDiagnostics.get(uri)}.` });
       }
