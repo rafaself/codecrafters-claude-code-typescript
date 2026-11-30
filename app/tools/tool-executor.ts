@@ -29,6 +29,7 @@ export class ToolExecutor {
     toolCall: ChatCompletionMessageFunctionToolCall,
   ): Promise<ChatCompletionToolMessageParam> {
     const toolName = toolCall.function.name;
+    console.error(JSON.stringify(toolCall));
     let content: string;
 
     try {
