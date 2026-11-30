@@ -5,4 +5,4 @@ export { lspGoToDefinitionTool } from "./go-to-definition.tool"
 export { lspGoToDefinitionMetadata } from "./go-to-definition.metadata"
 
 export { lspFindReferencesTool } from "./find-references.tool"
-export { lspFindReferences } from "./find-references.metadata"
+export { lspFindReferencesMetadata } from "./find-references.metadata"
