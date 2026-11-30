@@ -1,12 +1,12 @@
 // Only needed for the LSP extension.
 // You can ignore this file until you reach that extension.
 // Course-supplied transport; your agent owns document state and tool results.
-export class LSPClient {
+class LSPClient {
   private url: string;
   extensionToLanguage!: Record<string, string>;
 
-  static async fromEnvironment(): Promise<LSPClient | null> {
-    if (process.env.CODECRAFTERS_LSP_URL === undefined) return null;
+  static async fromEnvironment(): Promise<LSPClient> {
+    if (process.env.CODECRAFTERS_LSP_URL === undefined) throw Error('Environtment variable **CODECRAFTERS_LSP_URL** is missing.');
     return LSPClient.create();
   }
 
@@ -52,3 +52,5 @@ export class LSPClient {
     return this.call("notifications", { after, timeoutMs });
   }
 }
+
+export const lspClient = await LSPClient.fromEnvironment()

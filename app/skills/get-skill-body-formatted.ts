@@ -8,7 +8,7 @@ import { getSkillByName } from "./get-skill"
 export function getSkillBodyFormatted(skillName: string, ...skillArgs: string[]) {
   var skill = getSkillByName(skillName)
 
-  if (!skill) return;
+  if (!skill) throw Error(`No skill found with the following name: ${skillName}.`);
 
   var skillBody = skill.body
 

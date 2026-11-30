@@ -1,5 +1,4 @@
-import { agentLoop } from "./agent-loop";
-import { client, model } from "./config";
+import { MainAgent } from "./agent/agent";
 
 async function main() {
   const [, , flag, prompt] = process.argv;
@@ -7,12 +6,8 @@ async function main() {
     throw new Error("error: -p flag is required");
   }
 
-  await agentLoop(
-    client,
-    model,
-    prompt
-  )
-  // console.log(mainAgentLoopResponse)
+  const agent = new MainAgent();
+  await agent.run(prompt)
 }
 
 main();
