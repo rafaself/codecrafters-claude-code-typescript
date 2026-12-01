@@ -5,6 +5,7 @@ import type {
 
 import type { ToolRegistry } from "./tool-registry";
 import { isToolName } from "./contracts";
+import { getLSPDiagnostics } from "../lsp/update-diagnostics";
 
 export class ToolExecutor {
   constructor(private readonly registry: ToolRegistry) { }
@@ -52,6 +53,15 @@ export class ToolExecutor {
     }
 
     console.error(`[TOOL CALL RESPONSE] ${toolName}: ` + content);
+
+    const lspDiagosticts = await getLSPDiagnostics()
+
+    content = content.concat(`
+      <new-diagnostics>
+        The following new diagnostic issues were detected:
+        ${JSON.stringify(lspDiagosticts)}
+      </new-diagnostics>`
+    );
 
     return {
       role: "tool",

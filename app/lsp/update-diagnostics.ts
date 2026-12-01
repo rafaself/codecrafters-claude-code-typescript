@@ -48,3 +48,9 @@ export async function updateLSPDiagnostics(
 
   notificationCursor = response.cursor;
 }
+
+export async function getLSPDiagnostics() {
+  await updateLSPDiagnostics();
+
+  return Object.fromEntries(documentsDiagnostics);
+}

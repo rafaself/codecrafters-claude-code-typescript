@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { documentsDiagnostics, lspClient, lspDocumentsVersions, lspOpenFile, type Diagnostic } from "../../../lsp";
+import { lspClient, lspDocumentsVersions, lspOpenFile } from "../../../lsp";
 import { updateLSPDiagnostics } from "../../../lsp/update-diagnostics";
 
 export async function writeFileSyncTool(args: { path: string, content: string, encoding?: BufferEncoding }) {
@@ -33,7 +33,5 @@ export async function writeFileSyncTool(args: { path: string, content: string, e
 
       lspDocumentsVersions.set(uri, newVersion);
     }
-
-    await updateLSPDiagnostics()
   }
 }
