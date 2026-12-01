@@ -1,7 +1,7 @@
 import type { ChatCompletionFunctionTool } from "openai/resources";
 
 export enum ToolNameEnum {
-  ReadFile = 'ReadFile',
+  Read = 'Read',
   WriteFile = 'WriteFile',
   BashCommand = 'BashCommand',
   LSP = 'LSP',

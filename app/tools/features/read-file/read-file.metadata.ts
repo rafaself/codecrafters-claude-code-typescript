@@ -3,7 +3,7 @@ import { ToolNameEnum, type IToolMetadata } from "../../contracts";
 export const readFileSyncToolMetadata: IToolMetadata = {
   type: "function",
   function: {
-    name: ToolNameEnum.ReadFile,
+    name: ToolNameEnum.Read,
     description: "Read and return the content of a file.",
     parameters: {
       type: "object",
