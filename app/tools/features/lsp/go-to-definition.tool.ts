@@ -1,11 +1,14 @@
 import { basename } from "node:path"
 import { lspClient } from "../../../lsp"
+import { pathToFileURL } from "node:url"
 
-export async function lspGoToDefinitionTool(args: { uri: string, line: number, character: number }) {
+export async function lspGoToDefinitionTool(args: { path: string, line: number, character: number }) {
+  const uri = pathToFileURL(args.path).href
+
   const definitionPayload = {
     method: "textDocument/definition",
     params: {
-      textDocument: { uri: args.uri },
+      textDocument: { uri: uri },
       position: { line: args.line - 1, character: args.character - 1 }
     }
   }

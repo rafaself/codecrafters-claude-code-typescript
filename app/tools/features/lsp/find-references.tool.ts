@@ -1,5 +1,6 @@
 import { basename } from "node:path";
 import { documentsDiagnostics, lspClient } from "../../../lsp";
+import { pathToFileURL } from "node:url";
 
 /* 
   Response example:
@@ -20,12 +21,14 @@ import { documentsDiagnostics, lspClient } from "../../../lsp";
     }
   ]
 */
-export async function lspFindReferencesTool(args: { uri: string, line: number, character: number }) {
+export async function lspFindReferencesTool(args: { path: string, line: number, character: number }) {
+  const uri = pathToFileURL(args.path).href
   var references = ""
+
   const referencesPayload = {
     method: "textDocument/references",
     params: {
-      textDocument: { uri: args.uri },
+      textDocument: { uri: uri },
       position: { line: args.line - 1, character: args.character - 1 },
       context: { includeDeclaration: true }
     }
