@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { documentsDiagnostics, lspClient, lspDocumentsVersions, type Diagnostic } from "../../../lsp";
+import { documentsDiagnostics, lspClient, lspDocumentsVersions, lspOpenFile, type Diagnostic } from "../../../lsp";
 
 export async function writeFileSyncTool(args: { path: string, content: string, encoding?: BufferEncoding }) {
   const { path, content, encoding = 'utf-8' } = args;
@@ -12,18 +12,7 @@ export async function writeFileSyncTool(args: { path: string, content: string, e
     const currentVersion = lspDocumentsVersions.get(uri);
 
     if (currentVersion === undefined) {
-      const initialVersion = 1;
-
-      await lspClient.notify("textDocument/didOpen", {
-        textDocument: {
-          uri,
-          languageId: "python",
-          version: initialVersion,
-          text: content
-        }
-      });
-
-      lspDocumentsVersions.set(uri, initialVersion);
+      lspOpenFile(uri, content);
     } else {
       const newVersion = currentVersion + 1;
 

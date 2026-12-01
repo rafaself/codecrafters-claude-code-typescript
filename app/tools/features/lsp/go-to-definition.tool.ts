@@ -1,9 +1,12 @@
 import { basename } from "node:path"
-import { lspClient } from "../../../lsp"
+import { lspClient, lspDocumentsVersions, lspOpenFile } from "../../../lsp"
 import { pathToFileURL } from "node:url"
 
 export async function lspGoToDefinitionTool(args: { path: string, line: number, character: number }) {
   const uri = pathToFileURL(args.path).href
+
+  const hasVersion = lspDocumentsVersions.has(uri);
+  if (!hasVersion) lspOpenFile(uri);
 
   const definitionPayload = {
     method: "textDocument/definition",

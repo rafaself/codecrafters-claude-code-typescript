@@ -1,5 +1,5 @@
 import { basename } from "node:path";
-import { documentsDiagnostics, lspClient } from "../../../lsp";
+import { documentsDiagnostics, lspClient, lspDocumentsVersions, lspOpenFile } from "../../../lsp";
 import { pathToFileURL } from "node:url";
 
 /* 
@@ -24,6 +24,9 @@ import { pathToFileURL } from "node:url";
 export async function lspFindReferencesTool(args: { path: string, line: number, character: number }) {
   const uri = pathToFileURL(args.path).href
   var references = ""
+
+  const hasVersion = lspDocumentsVersions.has(uri);
+  if (!hasVersion) lspOpenFile(uri);
 
   const referencesPayload = {
     method: "textDocument/references",
