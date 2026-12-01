@@ -7,8 +7,8 @@ export enum ToolNameEnum {
   LSP = 'LSP',
   LoadSkill = 'LoadSkill',
   LSPCloseFileNotification = 'LSPCloseFileNotification',
-  LSPGotoDefinition = 'LSPGotoDefinition',
-  LSPFindReferences = 'LSPFindReferences',
+  // LSPGotoDefinition = 'LSPGotoDefinition',
+  // LSPFindReferences = 'LSPFindReferences',
   CallSubagent = 'CallSubagent',
 }
 

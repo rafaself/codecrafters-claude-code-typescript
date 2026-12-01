@@ -28,11 +28,9 @@ import {
 import {
   lspCloseFileTool,
   lspCloseFileToolMetadata,
-  lspFindReferencesTool,
-  lspGoToDefinitionTool,
-  lspGoToDefinitionMetadata,
+  LSPTool,
+  LSPMetadata,
 } from "./features/lsp";
-import { lspFindReferencesMetadata } from "./features/lsp/find-references.metadata";
 import { callSubagentTool } from "./features/subagent/subagent.tool";
 
 export type RegisteredTool = {
@@ -46,7 +44,6 @@ export const AVAILABLE_TOOLS: readonly RegisteredTool[] = [
   { fn: bashCommandTool, definition: bashCommandToolMetadata },
   { fn: loadSkillTool, definition: loadSkillToolMetadata },
   { fn: callSubagentTool, definition: callSubagentToolMetadata },
-  { fn: lspGoToDefinitionTool, definition: lspGoToDefinitionMetadata },
-  { fn: lspFindReferencesTool, definition: lspFindReferencesMetadata },
+  { fn: LSPTool, definition: LSPMetadata },
   { fn: lspCloseFileTool, definition: lspCloseFileToolMetadata },
 ];
