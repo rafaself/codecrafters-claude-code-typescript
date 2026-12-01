@@ -51,7 +51,7 @@ export class ToolExecutor {
       content = `Tool ${toolName} execution failed: ${this.getErrorMessage(error)}`;
     }
 
-    console.log(`[TOOL CALL RESPNOSE] ${toolName}: ` + content);
+    console.log(`[TOOL CALL RESPONSE] ${toolName}: ` + content);
 
     return {
       role: "tool",

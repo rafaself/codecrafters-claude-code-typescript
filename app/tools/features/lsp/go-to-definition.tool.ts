@@ -6,7 +6,7 @@ export async function lspGoToDefinitionTool(args: { path: string, line: number, 
   const uri = pathToFileURL(args.path).href
 
   const hasVersion = lspDocumentsVersions.has(uri);
-  if (!hasVersion) await lspOpenFile(uri);
+  if (!hasVersion) await lspOpenFile(args.path);
 
   const definitionPayload = {
     method: "textDocument/definition",
@@ -19,6 +19,8 @@ export async function lspGoToDefinitionTool(args: { path: string, line: number, 
     definitionPayload.method,
     definitionPayload.params
   )
+
+  if (definitionResponse === null) return `The request ${JSON.stringify(args)} returned **null**.`;
 
   return `${basename(definitionResponse.uri)} at ${definitionResponse.range.start.line + 1}:${definitionResponse.range.start.character + 1}`
 }

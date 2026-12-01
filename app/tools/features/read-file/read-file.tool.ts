@@ -6,10 +6,13 @@ export async function readFileSyncTool(args: {
   path: string;
   encoding?: BufferEncoding;
 }) {
-  const uri = pathToFileURL(args.path).href
+  const path = args.path;
+  const uri = pathToFileURL(path).href
 
   const hasVersion = lspDocumentsVersions.has(uri);
-  if (!hasVersion) await lspOpenFile(uri);
+  if (!hasVersion) {
+    await lspOpenFile(path);
+  }
 
-  return readFileSync(uri, args.encoding ?? "utf-8");
+  return readFileSync(path, args.encoding ?? "utf-8");
 }

@@ -3,7 +3,9 @@ import { pathToFileURL } from "node:url";
 import { lspDocumentsVersions } from ".";
 import { lspClient } from "./lsp-client";
 
-export async function lspOpenFile(uri: string, content?: string) {
+export async function lspOpenFile(path: string, content?: string) {
+  const uri = pathToFileURL(path).href;
+
   if (!lspDocumentsVersions.get(uri)) {
     const initialVersion = 1;
     const fileContent = content ? content : readFileSync(uri, "utf-8");
