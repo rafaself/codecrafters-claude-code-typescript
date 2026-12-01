@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { lspDocumentsVersions } from ".";
 import { lspClient } from "./lsp-client";
+import { updateLSPDiagnostics } from "./update-diagnostics";
 
 export async function lspOpenFile(path: string, content?: string) {
   const uri = pathToFileURL(path).href;

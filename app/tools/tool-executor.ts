@@ -52,9 +52,7 @@ export class ToolExecutor {
       content = `Tool ${toolName} execution failed: ${this.getErrorMessage(error)}`;
     }
 
-    console.error(`[TOOL CALL RESPONSE] ${toolName}: ` + content);
-
-    const lspDiagosticts = await getLSPDiagnostics()
+    const lspDiagosticts = await getLSPDiagnostics(200);
 
     content = content.concat(`
       <new-diagnostics>
@@ -62,6 +60,8 @@ export class ToolExecutor {
         ${JSON.stringify(lspDiagosticts)}
       </new-diagnostics>`
     );
+
+    console.error("[CONTENT IN THE TOOL RESPONSE] " + content)
 
     return {
       role: "tool",
