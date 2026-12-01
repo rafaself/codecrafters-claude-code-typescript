@@ -26,7 +26,7 @@ export async function lspFindReferencesTool(args: { path: string, line: number, 
   var references = ""
 
   const hasVersion = lspDocumentsVersions.has(uri);
-  if (!hasVersion) lspOpenFile(uri);
+  if (!hasVersion) await lspOpenFile(uri);
 
   const referencesPayload = {
     method: "textDocument/references",

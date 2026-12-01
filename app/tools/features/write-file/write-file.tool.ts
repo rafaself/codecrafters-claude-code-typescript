@@ -12,7 +12,7 @@ export async function writeFileSyncTool(args: { path: string, content: string, e
     const currentVersion = lspDocumentsVersions.get(uri);
 
     if (currentVersion === undefined) {
-      lspOpenFile(uri, content);
+      await lspOpenFile(uri, content);
     } else {
       const newVersion = currentVersion + 1;
 

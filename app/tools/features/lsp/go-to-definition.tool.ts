@@ -6,7 +6,7 @@ export async function lspGoToDefinitionTool(args: { path: string, line: number, 
   const uri = pathToFileURL(args.path).href
 
   const hasVersion = lspDocumentsVersions.has(uri);
-  if (!hasVersion) lspOpenFile(uri);
+  if (!hasVersion) await lspOpenFile(uri);
 
   const definitionPayload = {
     method: "textDocument/definition",
