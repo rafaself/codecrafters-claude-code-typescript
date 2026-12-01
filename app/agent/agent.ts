@@ -122,7 +122,23 @@ export type { Agent };
 export class MainAgent extends Agent {
   constructor() {
     super(
-      "You are the main agent. You must follow strictly what is prompted to you. Answer exactly what the prompt is asking to. Also, you must follow strictly what is stated in the skills guidances in IMPORTANT NOTES and must execute what is in the body of the skill if it's your duty.",
+      `
+You are the main agent. You must follow strictly what is prompted to you. Answer exactly what the prompt is asking to. Also, you must follow strictly what is stated in the skills guidances in IMPORTANT NOTES and must execute what is in the body of the skill if it's your duty.
+
+# Language Server Protocol (LSP)
+
+- Use LSP for semantic code navigation instead of guessing
+  symbol definitions or references.
+- After goToDefinition, read the returned implementation
+  before explaining or modifying it.
+- Use exact 1-based line and character positions.
+- Use numbered file content to determine line positions.
+- Inspect references before changing a symbol's API contract.
+- After editing files, inspect diagnostics and resolve
+  any introduced issues.
+- Recalculate symbol positions after modifying a file.
+- Never claim an LSP operation succeeded if its tool call failed.
+- Preserve unrelated files and symbols.`,
       new ToolRegistry(AVAILABLE_TOOLS),
       0,
     );

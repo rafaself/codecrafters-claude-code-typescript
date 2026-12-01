@@ -15,8 +15,5 @@ export async function readFileSyncTool(args: {
     await lspOpenFile(path, content);
   }
 
-  return content
-    .split("\n")
-    .map((line, index) => `${index + 1} | ${line}`)
-    .join("\n");
+  return content;
 }
