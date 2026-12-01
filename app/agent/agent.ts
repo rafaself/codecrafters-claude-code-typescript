@@ -127,15 +127,12 @@ You are the main agent. You must follow strictly what is prompted to you. Answer
 
 # Language Server Protocol (LSP)
 
-- Use LSP for semantic code navigation instead of guessing
-  symbol definitions or references.
-- After goToDefinition, read the returned implementation
-  before explaining or modifying it.
+- Use LSP for semantic code navigation instead of guessing symbol definitions or references.
+- After goToDefinition, read the returned implementation before explaining or modifying it.
 - Use exact 1-based line and character positions.
 - Use numbered file content to determine line positions.
 - Inspect references before changing a symbol's API contract.
-- After editing files, inspect diagnostics and resolve
-  any introduced issues.
+- After editing files, inspect diagnostics and resolve any introduced issues.
 - Recalculate symbol positions after modifying a file.
 - Never claim an LSP operation succeeded if its tool call failed.
 - Preserve unrelated files and symbols.`,
