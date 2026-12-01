@@ -1,0 +1,50 @@
+import {
+  documentsDiagnostics,
+  lspDocumentsVersions,
+  type Diagnostic
+} from ".";
+
+import { lspClient } from "./lsp-client";
+
+let notificationCursor = 0;
+
+interface NotificationsResponse {
+  cursor: number;
+  notifications: {
+    method: string;
+    params: {
+      uri: string;
+      version?: number;
+      diagnostics: Diagnostic[];
+    };
+  }[];
+}
+
+export async function updateLSPDiagnostics(
+  timeoutMs = 0
+): Promise<void> {
+  const response = await lspClient.notifications(
+    notificationCursor,
+    timeoutMs
+  ) as NotificationsResponse;
+
+  for (const notification of response.notifications ?? []) {
+    if (
+      notification.method !== "textDocument/publishDiagnostics"
+    ) continue;
+
+    const { uri, version, diagnostics } = notification.params;
+
+    const currentVersion = lspDocumentsVersions.get(uri);
+
+    if (
+      version !== undefined &&
+      currentVersion !== undefined &&
+      version !== currentVersion
+    ) continue;
+
+    documentsDiagnostics.set(uri, diagnostics);
+  }
+
+  notificationCursor = response.cursor;
+}

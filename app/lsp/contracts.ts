@@ -10,6 +10,8 @@ export interface Diagnostic {
     start: { line: number, character: number },
     end: { line: number, character: number }
   },
-  severity: Severity,
-  message: string
+  message: string,
+  severity?: Severity,
+  code?: number | string;
+  source?: string;
 }
