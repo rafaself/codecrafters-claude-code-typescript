@@ -34,7 +34,7 @@ abstract class Agent {
     this.toolExecutor = new ToolExecutor(this.toolRegistry, this);
 
     const skillsBasePrompt = getSkillAwarenessPrompt();
-    if (skillsBasePrompt) systemPrompt = systemPrompt.concat(skillsBasePrompt);
+    if (skillsBasePrompt) systemPrompt = systemPrompt.concat(skillsBasePrompt); console.error(skillsBasePrompt);
 
     this.messages = [{ role: "system", content: systemPrompt }];
   }
@@ -123,7 +123,13 @@ export class MainAgent extends Agent {
   constructor() {
     super(
       `
-You are the main agent. You must follow strictly what is prompted to you. Answer exactly what the prompt is asking to. Also, you must follow strictly what is stated in the skills guidances in IMPORTANT NOTES and must execute what is in the body of the skill if it's your duty.
+You are the main agent. You must follow strictly what is prompted to you. Answer exactly what the prompt is asking to.
+
+# Skills
+
+- You must follow strictly what is stated in the skills guidances in **IMPORTANT NOTES** and must execute what is in the body of the skill if it's your duty.
+- Skills that define \`context: fork\` in their scope must be **executed by a subagent** rather than directly by you. 
+- You must **NEVER execute a skill with context fork**. When context: fork call a subagent with the tool CallSubagent.
 
 # Language Server Protocol (LSP)
 
