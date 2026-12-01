@@ -29,7 +29,7 @@ export class ToolExecutor {
     toolCall: ChatCompletionMessageFunctionToolCall,
   ): Promise<ChatCompletionToolMessageParam> {
     const toolName = toolCall.function.name;
-    console.error(JSON.stringify(toolCall));
+    console.error("[TOOL CALL DATA] " + JSON.stringify(toolCall));
     let content: string;
 
     try {
@@ -50,6 +50,8 @@ export class ToolExecutor {
     } catch (error) {
       content = `Tool ${toolName} execution failed: ${this.getErrorMessage(error)}`;
     }
+
+    console.log(`[TOOL CALL RESPNOSE] ${toolName}: ` + content);
 
     return {
       role: "tool",

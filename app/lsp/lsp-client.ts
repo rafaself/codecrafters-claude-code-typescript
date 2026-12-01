@@ -26,8 +26,8 @@ class LSPClient {
   }
 
   async call(action: string, payload: unknown): Promise<unknown> {
-    console.error("[ACTION] " + action)
-    console.error("[PAYLOAD]" + JSON.stringify(payload))
+    console.error("[LSP ACTION] " + action)
+    console.error("[LSP PAYLOAD] " + JSON.stringify(payload))
 
     const response = await fetch(`${this.url}/${action}`, {
       method: "POST",
@@ -36,6 +36,7 @@ class LSPClient {
       signal: AbortSignal.timeout(10000),
     });
     const result: unknown = await response.json();
+    console.error("[LSP RESPONSE] " + JSON.stringify(result))
     if (!response.ok) throw new Error(JSON.stringify(result));
     return result;
   }
