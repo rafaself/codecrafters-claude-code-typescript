@@ -7,9 +7,9 @@ export const lspCloseFileToolMetadata: IToolMetadata = {
     description: "Notify the LSP server that a file has been closed.",
     parameters: {
       type: "object",
-      required: ["filePath"],
+      required: ["path"],
       properties: {
-        filePath: {
+        path: {
           type: "string",
           description: "Absolute path, or a path relative to the agent's current working directory."
         }

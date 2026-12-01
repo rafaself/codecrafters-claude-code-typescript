@@ -1,8 +1,10 @@
 import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 
 export function readFileSyncTool(args: {
-  filePath: string;
+  path: string;
   encoding?: BufferEncoding;
 }) {
-  return readFileSync(args.filePath, args.encoding ?? "utf-8");
+  const uri = pathToFileURL(args.path).href
+  return readFileSync(uri, args.encoding ?? "utf-8");
 }

@@ -1,8 +1,8 @@
 import { pathToFileURL } from "node:url"
 import { lspClient, lspDocumentsVersions } from "../../../lsp"
 
-export async function lspCloseFileTool(path: string) {
-  const uri = pathToFileURL(path).href
+export async function lspCloseFileTool(args: { path: string }) {
+  const uri = pathToFileURL(args.path).href
 
   if (!lspDocumentsVersions.get(uri)) return `File \`${uri}\` could not be closed, because it has no version registered. Check if this file were opened before.`
 
