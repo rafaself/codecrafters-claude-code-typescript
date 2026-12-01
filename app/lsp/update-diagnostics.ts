@@ -50,6 +50,8 @@ export function formatLSPDiagnostics(
 async function updateLSPDiagnostics(
   timeoutMs = 0
 ): Promise<void> {
+  if (!lspClient) return;
+
   const response = await lspClient.notifications(
     notificationCursor,
     timeoutMs

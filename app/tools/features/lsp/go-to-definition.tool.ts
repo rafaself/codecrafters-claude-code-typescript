@@ -3,6 +3,8 @@ import { lspClient, lspDocumentsVersions, lspOpenFile } from "../../../lsp"
 import { pathToFileURL } from "node:url"
 
 export async function lspGoToDefinitionTool(args: { path: string, line: number, character: number }) {
+  if (!lspClient) return "LSP not available.";
+
   const uri = pathToFileURL(args.path).href
 
   const hasVersion = lspDocumentsVersions.has(uri);

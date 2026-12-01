@@ -4,6 +4,8 @@ import { lspDocumentsVersions } from ".";
 import { lspClient } from "./lsp-client";
 
 export async function lspOpenFile(path: string, content?: string) {
+  if (!lspClient) return "LSP not available.";
+
   const uri = pathToFileURL(path).href;
 
   if (!lspDocumentsVersions.get(uri)) {

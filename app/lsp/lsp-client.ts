@@ -37,7 +37,7 @@ class LSPClient {
     });
     const result: unknown = await response.json();
     console.error("[LSP RESPONSE] " + JSON.stringify(result))
-    if (!response.ok) return Error(JSON.stringify(result));
+    if (!response.ok) throw Error(JSON.stringify(result));
     return result;
   }
 

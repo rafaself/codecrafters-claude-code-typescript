@@ -17,6 +17,7 @@ interface FindReferencesArgs {
 export async function lspFindReferencesTool(
   args: FindReferencesArgs
 ): Promise<string> {
+  if (!lspClient) return "LSP not available.";
   const uri = pathToFileURL(args.path).href;
 
   if (!lspDocumentsVersions.has(uri)) {
