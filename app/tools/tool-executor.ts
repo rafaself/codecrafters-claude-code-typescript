@@ -4,11 +4,12 @@ import type {
 } from "openai/resources";
 
 import type { ToolRegistry } from "./tool-registry";
-import { isToolName } from "./contracts";
+import { isToolName, ToolNameEnum } from "./contracts";
 import { getLSPDiagnostics } from "../lsp/update-diagnostics";
+import type { Agent } from "../agent/agent";
 
 export class ToolExecutor {
-  constructor(private readonly registry: ToolRegistry) { }
+  constructor(private readonly registry: ToolRegistry, private readonly caller?: Agent) { }
 
   private formatToolResult(result: unknown): string {
     var resultFormatted: string;
@@ -47,6 +48,8 @@ export class ToolExecutor {
       }
 
       const args = JSON.parse(toolCall.function.arguments);
+      if (tool.definition.function.name === ToolNameEnum.CallSubagent) args.caller = this.caller;
+
       const result = await tool.fn(args);
 
       content = this.formatToolResult(result);

@@ -1,3 +1,4 @@
+import { properties } from "zod";
 import { ToolNameEnum, type IToolMetadata } from "../../contracts";
 
 export const callSubagentToolMetadata: IToolMetadata = {
@@ -9,9 +10,11 @@ export const callSubagentToolMetadata: IToolMetadata = {
       type: "object",
       required: ["prompt"],
       additionalProperties: false,
-      prompt: {
-        type: "string",
-        description: "The prompt to be sent to the subagent."
+      properties: {
+        prompt: {
+          type: "string",
+          description: "The prompt to be sent to the subagent."
+        }
       }
     }
   }

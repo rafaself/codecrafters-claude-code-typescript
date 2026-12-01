@@ -31,7 +31,7 @@ abstract class Agent {
     }
 
     this.tools = this.toolRegistry.getDefinitions();
-    this.toolExecutor = new ToolExecutor(this.toolRegistry);
+    this.toolExecutor = new ToolExecutor(this.toolRegistry, this);
 
     const skillsBasePrompt = getSkillAwarenessPrompt();
     if (skillsBasePrompt) systemPrompt = systemPrompt.concat(skillsBasePrompt);

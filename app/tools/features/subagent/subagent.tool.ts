@@ -2,8 +2,8 @@ import { type Agent, Subagent } from "../../../agent/agent";
 
 export async function callSubagentTool(
   args: {
-    caller: Agent,
     prompt: string,
+    caller: Agent,
   }
 ): Promise<string> {
   const { caller, prompt } = args;
