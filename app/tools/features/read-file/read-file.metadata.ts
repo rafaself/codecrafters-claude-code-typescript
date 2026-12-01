@@ -7,7 +7,7 @@ export const readFileSyncToolMetadata: IToolMetadata = {
     description: "Read and return the content of a file.",
     parameters: {
       type: "object",
-      required: ["file_path"],
+      required: ["path"],
       properties: {
         path: {
           type: "string",
