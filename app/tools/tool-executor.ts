@@ -11,15 +11,17 @@ export class ToolExecutor {
   constructor(private readonly registry: ToolRegistry) { }
 
   private formatToolResult(result: unknown): string {
+    var resultFormatted: string;
+
     if (typeof result === "string") {
-      return result;
+      resultFormatted = result;
+    } else if (result === undefined) {
+      resultFormatted = "Tool executed successfully.";
+    } else {
+      return JSON.stringify(result, null, 2) ?? String(result);
     }
 
-    if (result === undefined) {
-      return "Tool executed successfully.";
-    }
-
-    return JSON.stringify(result, null, 2) ?? String(result);
+    return `<tool-result>${resultFormatted}</tool-result>`
   }
 
   private getErrorMessage(error: unknown): string {
@@ -52,13 +54,12 @@ export class ToolExecutor {
       content = `Tool ${toolName} execution failed: ${this.getErrorMessage(error)}`;
     }
 
-    const lspDiagosticts = await getLSPDiagnostics(200);
-
+    const lspDiagosticts = await getLSPDiagnostics(10);
     content = content.concat(`
-      <new-diagnostics>
-        The following new diagnostic issues were detected:
-        ${JSON.stringify(lspDiagosticts)}
-      </new-diagnostics>`
+<new-diagnostics>
+  The following new diagnostic issues were detected:
+  ${JSON.stringify(lspDiagosticts)}
+</new-diagnostics>`
     );
 
     console.error("[CONTENT IN THE TOOL RESPONSE] " + content)
