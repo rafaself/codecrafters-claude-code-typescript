@@ -20,7 +20,7 @@ interface NotificationsResponse {
   }[];
 }
 
-export async function updateLSPDiagnostics(
+async function updateLSPDiagnostics(
   timeoutMs = 0
 ): Promise<void> {
   const response = await lspClient.notifications(
@@ -43,7 +43,11 @@ export async function updateLSPDiagnostics(
       version !== currentVersion
     ) continue;
 
-    documentsDiagnostics.set(uri, diagnostics);
+    if (diagnostics.length === 0) {
+      documentsDiagnostics.delete(uri);
+    } else {
+      documentsDiagnostics.set(uri, diagnostics);
+    }
   }
 
   notificationCursor = response.cursor;
@@ -51,6 +55,5 @@ export async function updateLSPDiagnostics(
 
 export async function getLSPDiagnostics(timeoutMs = 0) {
   await updateLSPDiagnostics(timeoutMs);
-
   return Object.fromEntries(documentsDiagnostics);
 }
