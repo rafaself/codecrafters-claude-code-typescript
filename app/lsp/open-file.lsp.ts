@@ -8,7 +8,7 @@ export async function lspOpenFile(path: string, content?: string) {
 
   if (!lspDocumentsVersions.get(uri)) {
     const initialVersion = 1;
-    const fileContent = content ? content : readFileSync(uri, "utf-8");
+    const fileContent = content ? content : readFileSync(path, "utf-8");
     const didOpenPayload = {
       method: "textDocument/didOpen",
       params: {
