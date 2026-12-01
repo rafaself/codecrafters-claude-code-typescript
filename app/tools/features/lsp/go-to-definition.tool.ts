@@ -22,5 +22,5 @@ export async function lspGoToDefinitionTool(args: { path: string, line: number, 
 
   if (definitionResponse === null) return `The request ${JSON.stringify(args)} returned **null**.`;
 
-  return `${basename(definitionResponse.uri)} at ${definitionResponse.range.start.line + 1}:${definitionResponse.range.start.character + 1}`
+  return `Defined in ${basename(definitionResponse.uri)}:${definitionResponse.range.start.line + 1}:${definitionResponse.range.start.character + 1}`
 }

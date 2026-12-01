@@ -21,7 +21,7 @@ export class ToolExecutor {
       return JSON.stringify(result, null, 2) ?? String(result);
     }
 
-    return `<tool-result>\n${resultFormatted}\n</tool-result>`
+    return resultFormatted;
   }
 
   private getErrorMessage(error: unknown): string {
