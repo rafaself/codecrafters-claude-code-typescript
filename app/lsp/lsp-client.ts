@@ -5,8 +5,8 @@ class LSPClient {
   private url: string;
   extensionToLanguage!: Record<string, string>;
 
-  static async fromEnvironment(): Promise<LSPClient> {
-    if (process.env.CODECRAFTERS_LSP_URL === undefined) throw Error('Environtment variable **CODECRAFTERS_LSP_URL** is missing.');
+  static async fromEnvironment(): Promise<LSPClient | null> {
+    if (process.env.CODECRAFTERS_LSP_URL === undefined) return null;;
     return LSPClient.create();
   }
 
@@ -37,7 +37,7 @@ class LSPClient {
     });
     const result: unknown = await response.json();
     console.error("[LSP RESPONSE] " + JSON.stringify(result))
-    if (!response.ok) throw new Error(JSON.stringify(result));
+    if (!response.ok) return Error(JSON.stringify(result));
     return result;
   }
 
