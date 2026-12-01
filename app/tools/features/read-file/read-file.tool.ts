@@ -5,14 +5,18 @@ import { lspDocumentsVersions, lspOpenFile } from "../../../lsp";
 export async function readFileSyncTool(args: {
   path: string;
   encoding?: BufferEncoding;
-}) {
+}): Promise<string> {
   const path = args.path;
-  const uri = pathToFileURL(path).href
+  const uri = pathToFileURL(path).href;
 
-  const hasVersion = lspDocumentsVersions.has(uri);
-  if (!hasVersion) {
-    await lspOpenFile(path);
+  const content = readFileSync(path, args.encoding ?? "utf-8");
+
+  if (!lspDocumentsVersions.has(uri)) {
+    await lspOpenFile(path, content);
   }
 
-  return readFileSync(path, args.encoding ?? "utf-8");
+  return content
+    .split("\n")
+    .map((line, index) => `${index + 1} | ${line}`)
+    .join("\n");
 }

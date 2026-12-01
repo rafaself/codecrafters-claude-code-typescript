@@ -44,7 +44,7 @@ export function formatLSPDiagnostics(
     return `${filename}:\n${messages.join("\n")}`;
   });
 
-  return `<new-diagnostics>The following new diagnostic issues were detected:\n\n${formatted.join("\n\n")}</new-diagnostics>`;
+  return `\n<new-diagnostics>The following new diagnostic issues were detected:\n\n${formatted.join("\n\n")}</new-diagnostics>`;
 }
 
 async function updateLSPDiagnostics(

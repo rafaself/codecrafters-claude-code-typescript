@@ -1,52 +1,51 @@
 import { basename } from "node:path";
-import { documentsDiagnostics, lspClient, lspDocumentsVersions, lspOpenFile } from "../../../lsp";
-import { pathToFileURL } from "node:url";
+import { pathToFileURL, fileURLToPath } from "node:url";
 
-/* 
-  Response example:
-  [
-    {
-      "uri": "file:///project/reports.py",
-      "range": {
-        "start": {"line": 4, "character": 11},
-        "end": {"line": 4, "character": 16}
-      }
-    },
-    {
-      "uri": "file:///project/reports.py",
-      "range": {
-        "start": {"line": 4, "character": 27},
-        "end": {"line": 4, "character": 32}
-      }
-    }
-  ]
-*/
-export async function lspFindReferencesTool(args: { path: string, line: number, character: number }) {
-  const uri = pathToFileURL(args.path).href
-  var references = ""
+import {
+  lspClient,
+  lspDocumentsVersions,
+  lspOpenFile,
+  type Location
+} from "../../../lsp";
 
-  const hasVersion = lspDocumentsVersions.has(uri);
-  if (!hasVersion) await lspOpenFile(args.path);
+interface FindReferencesArgs {
+  path: string;
+  line: number;
+  character: number;
+}
 
-  const referencesPayload = {
-    method: "textDocument/references",
-    params: {
-      textDocument: { uri: uri },
-      position: { line: args.line - 1, character: args.character - 1 },
-      context: { includeDeclaration: true }
-    }
+export async function lspFindReferencesTool(
+  args: FindReferencesArgs
+): Promise<string> {
+  const uri = pathToFileURL(args.path).href;
+
+  if (!lspDocumentsVersions.has(uri)) {
+    await lspOpenFile(args.path);
   }
 
-  const findReferenceResponse: any = await lspClient.request(
-    referencesPayload.method,
-    referencesPayload.params
-  )
+  const response = await lspClient.request(
+    "textDocument/references",
+    {
+      textDocument: { uri },
+      position: {
+        line: args.line - 1,
+        character: args.character - 1
+      },
+      context: {
+        includeDeclaration: true
+      }
+    }
+  ) as Location[] | null;
 
-  if (!findReferenceResponse?.length) return "No references found.";
-
-  for (const value of findReferenceResponse) {
-    references = references.concat(`${basename(value.uri)} at ${value.range.start.line + 1}:${value.range.start.character + 1}\n`)
+  if (!response?.length) {
+    return "No references found.";
   }
 
-  return `${references}. Latest diagnostics: ${JSON.stringify([...documentsDiagnostics.entries()])}.`
+  return response.map(({ uri, range }) => {
+    const filename = basename(fileURLToPath(uri));
+    const line = range.start.line + 1;
+    const character = range.start.character + 1;
+
+    return `${filename} at ${line}:${character}`;
+  }).join("\n");
 }

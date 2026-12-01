@@ -1,13 +1,19 @@
-import { execSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 
-export function bashCommandTool(args: { command: string }): string {
-  try {
-    return execSync(args.command, {
-      encoding: "utf-8",
-      timeout: 5000,
-      cwd: process.cwd()
-    })
-  } catch (err) {
-    throw (`Error when trying to execute the command: ${err}`)
-  }
+export function bashCommandTool(
+  { command }: { command: string }
+): string {
+  const result = spawnSync(command, {
+    shell: true,
+    encoding: "utf8",
+    cwd: process.cwd(),
+    timeout: 10_000
+  });
+
+  return JSON.stringify({
+    stdout: result.stdout ?? "",
+    stderr: result.stderr ?? "",
+    exitCode: result.status,
+    error: result.error?.message
+  });
 }
