@@ -54,13 +54,8 @@ export class ToolExecutor {
       content = `Tool ${toolName} execution failed: ${this.getErrorMessage(error)}`;
     }
 
-    const lspDiagosticts = await getLSPDiagnostics(10);
-    content = content.concat(`
-<new-diagnostics>
-  The following new diagnostic issues were detected:
-  ${JSON.stringify(lspDiagosticts)}
-</new-diagnostics>`
-    );
+    const lspDiagosticts = await getLSPDiagnostics(50);
+    content = content.concat(lspDiagosticts);
 
     console.error("[CONTENT IN THE TOOL RESPONSE] " + content)
 

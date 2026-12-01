@@ -3,7 +3,8 @@ import {
   lspDocumentsVersions,
   type Diagnostic
 } from ".";
-
+import { basename } from "node:path";
+import { fileURLToPath } from "node:url";
 import { lspClient } from "./lsp-client";
 
 let notificationCursor = 0;
@@ -18,6 +19,32 @@ interface NotificationsResponse {
       diagnostics: Diagnostic[];
     };
   }[];
+}
+
+
+
+export function formatLSPDiagnostics(
+  diagnostics: Record<string, Diagnostic[]>
+): string {
+  const entries = Object.entries(diagnostics)
+    .filter(([, issues]) => issues.length > 0);
+
+  if (entries.length === 0) return "";
+
+  const formatted = entries.map(([uri, issues]) => {
+    const filename = basename(fileURLToPath(uri));
+
+    const messages = issues.map(({ range, message }) => {
+      const line = range.start.line + 1;
+      const character = range.start.character + 1;
+
+      return `  [Line ${line}:${character}] ${message}`;
+    });
+
+    return `${filename}:\n${messages.join("\n")}`;
+  });
+
+  return `<new-diagnostics>The following new diagnostic issues were detected:\n\n${formatted.join("\n\n")}</new-diagnostics>`;
 }
 
 async function updateLSPDiagnostics(
@@ -55,5 +82,5 @@ async function updateLSPDiagnostics(
 
 export async function getLSPDiagnostics(timeoutMs = 0) {
   await updateLSPDiagnostics(timeoutMs);
-  return Object.fromEntries(documentsDiagnostics);
+  return formatLSPDiagnostics(Object.fromEntries(documentsDiagnostics));
 }

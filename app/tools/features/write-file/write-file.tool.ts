@@ -17,17 +17,12 @@ export async function writeFileSyncTool(args: { path: string, content: string, e
       const newVersion = currentVersion + 1;
 
       await lspClient.notify("textDocument/didChange", {
-        textDocument: {
-          uri,
-          version: newVersion
-        },
+        textDocument: { uri, version: newVersion },
         contentChanges: [{ text: content }]
       });
 
       await lspClient.notify("textDocument/didSave", {
-        textDocument: {
-          uri
-        },
+        textDocument: { uri },
       });
 
       lspDocumentsVersions.set(uri, newVersion);
