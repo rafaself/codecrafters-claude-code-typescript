@@ -27,7 +27,7 @@ export const LSPMetadata: IToolMetadata = {
           description: "1-based character offset in UTF-16 code units (same as character count for ASCII)."
         }
       },
-      required: ["path", "line", "character"]
+      required: ["operation", "path", "line", "character"]
     }
   }
 }
