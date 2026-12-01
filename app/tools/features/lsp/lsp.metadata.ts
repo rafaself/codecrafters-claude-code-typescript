@@ -12,7 +12,7 @@ export const LSPMetadata: IToolMetadata = {
           type: "string",
           enum: ["goToDefinition", "findReferences"]
         },
-        path: {
+        filePath: {
           type: "string",
           description: "Absolute path, or a path relative to the agent's current working directory."
         },
@@ -27,7 +27,7 @@ export const LSPMetadata: IToolMetadata = {
           description: "1-based character offset in UTF-16 code units (same as character count for ASCII)."
         }
       },
-      required: ["operation", "path", "line", "character"]
+      required: ["operation", "filePath", "line", "character"]
     }
   }
 }

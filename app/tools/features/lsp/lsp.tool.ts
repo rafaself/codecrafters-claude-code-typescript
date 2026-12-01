@@ -1,8 +1,8 @@
 import { lspGoToDefinitionTool } from "./go-to-definition.tool";
 import { lspFindReferencesTool } from "./find-references.tool";
 
-export async function LSPTool(args: { operation: "goToDefinition" | "findReferences", path: string, line: number, character: number }) {
-  const { path, line, character } = args;
+export async function LSPTool(args: { operation: "goToDefinition" | "findReferences", filePath: string, line: number, character: number }) {
+  const { filePath: path, line, character } = args;
 
   switch (args.operation) {
     case 'goToDefinition':
